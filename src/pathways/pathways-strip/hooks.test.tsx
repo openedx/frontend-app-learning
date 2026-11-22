@@ -10,6 +10,7 @@ const buildPathway = (id: string): PathwayData => ({
     itemCount: 3,
     category: 'bootcamp',
     categoryLabel: 'Bootcamp',
+    detailsUrl: `/catalog/pathways/${id}`,
   },
 });
 
