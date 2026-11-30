@@ -49,7 +49,7 @@ jest.mock('./course-home/discussion-tab/DiscussionTab', () => 'Discussion Tab');
 jest.mock('./course-home/progress-tab/ProgressTab', () => 'Progress Tab');
 jest.mock('./courseware/course/course-exit', () => ({ CourseExit: 'Course Exit' }));
 jest.mock('./courseware', () => 'Courseware Container');
-jest.mock('./pathways/PathwayOutline', () => ({ PathwayOutline: 'Pathway Outline' }));
+jest.mock('./pathways/pathway-outline/PathwayOutline', () => ({ PathwayOutline: 'Pathway Outline' }));
 jest.mock('./pathways/pathway-progress/PathwayProgress', () => ({ PathwayProgress: 'Pathway Progress' }));
 jest.mock('./pathways/pathways-achievements/PathwayAchievements', () => ({ PathwayAchievements: 'Pathway Achievements' }));
 
