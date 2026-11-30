@@ -97,6 +97,12 @@ global.IntersectionObserver = jest.fn(function mockIntersectionObserver() {
   this.disconnect = jest.fn();
 });
 
+// Mock Resize Observer which is unavailable in the context of a test.
+global.ResizeObserver = jest.fn(function mockResizeObserver() {
+  this.observe = jest.fn();
+  this.disconnect = jest.fn();
+});
+
 export const authenticatedUser = {
   userId: 'abc123',
   username: 'MockUser',

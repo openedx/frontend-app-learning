@@ -14,6 +14,10 @@ const invisibleStyle = {
  * that fits within its bounding rectangle. This is done by summing the widths
  * of the children until they exceed the width of the container.
  *
+ * The measurement is repeated whenever the container itself is resized, not
+ * only when the window is, so that siblings appearing or disappearing next to
+ * the container are taken into account.
+ *
  * The hook returns an array containing:
  * [indexOfLastVisibleChild, containerElementRef, invisibleStyle, overflowElementRef]
  *
@@ -33,44 +37,48 @@ const invisibleStyle = {
 export default function useIndexOfLastVisibleChild(isSidebarOpen) {
   const containerElementRef = useRef(null);
   const overflowElementRef = useRef(null);
-  const containingRectRef = useRef({});
   const [indexOfLastVisibleChild, setIndexOfLastVisibleChild] = useState(-1);
   const windowSize = useWindowSize();
 
   useLayoutEffect(() => {
-    const containingRect = containerElementRef.current.getBoundingClientRect();
-
-    // No-op if the width is unchanged.
-    // (Assumes tabs themselves don't change count or width).
-    if (!containingRect.width === containingRectRef.current.width) {
-      return;
+    const containerElement = containerElementRef.current;
+    if (!containerElement) {
+      return undefined;
     }
-    // Update for future comparison
-    containingRectRef.current = containingRect;
 
-    // Get array of child nodes from NodeList form
-    const childNodesArr = Array.prototype.slice.call(containerElementRef.current.children);
-    const { nextIndexOfLastVisibleChild } = childNodesArr
-      // filter out the overflow element
-      .filter(childNode => childNode !== overflowElementRef.current)
-      // sum the widths to find the last visible element's index
-      .reduce((acc, childNode, index) => {
-        // use floor to prevent rounding errors
-        acc.sumWidth += Math.floor(childNode.getBoundingClientRect().width);
-        if (acc.sumWidth <= containingRect.width) {
-          acc.nextIndexOfLastVisibleChild = index;
-        }
-        return acc;
-      }, {
-        // Include the overflow element's width to begin with. Doing this means
-        // sometimes we'll show a dropdown with one item in it when it would fit,
-        // but allowing this case dramatically simplifies the calculations we need
-        // to do above.
-        sumWidth: overflowElementRef.current ? overflowElementRef.current.getBoundingClientRect().width : 0,
-        nextIndexOfLastVisibleChild: -1,
-      });
+    const measure = () => {
+      const containingRect = containerElement.getBoundingClientRect();
 
-    setIndexOfLastVisibleChild(nextIndexOfLastVisibleChild);
+      // Get array of child nodes from NodeList form
+      const childNodesArr = Array.prototype.slice.call(containerElement.children);
+      const { nextIndexOfLastVisibleChild } = childNodesArr
+        // filter out the overflow element
+        .filter(childNode => childNode !== overflowElementRef.current)
+        // sum the widths to find the last visible element's index
+        .reduce((acc, childNode, index) => {
+          // use floor to prevent rounding errors
+          acc.sumWidth += Math.floor(childNode.getBoundingClientRect().width);
+          if (acc.sumWidth <= containingRect.width) {
+            acc.nextIndexOfLastVisibleChild = index;
+          }
+          return acc;
+        }, {
+          // Include the overflow element's width to begin with. Doing this means
+          // sometimes we'll show a dropdown with one item in it when it would fit,
+          // but allowing this case dramatically simplifies the calculations we need
+          // to do above.
+          sumWidth: overflowElementRef.current ? overflowElementRef.current.getBoundingClientRect().width : 0,
+          nextIndexOfLastVisibleChild: -1,
+        });
+
+      setIndexOfLastVisibleChild(nextIndexOfLastVisibleChild);
+    };
+
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(containerElement);
+    return () => observer.disconnect();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [windowSize, containerElementRef.current, isSidebarOpen]);
 
