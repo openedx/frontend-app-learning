@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { CardGrid } from '@openedx/paragon';
 import { usePathway, usePathwayAchievements } from '../data/apiHooks';
 import { TabPage } from '../tab-page/TabPage';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
 import { CertificateCard } from './CertificateCard';
 
 export const PathwayAchievements = () => {
@@ -12,7 +13,7 @@ export const PathwayAchievements = () => {
 
   return (
     <TabPage
-      activeTabSlug="achievements"
+      activeTabSlug={PATHWAY_TAB_SLUGS.ACHIEVEMENTS}
       pathwayId={pathwayId}
       pathwayStatus={{ metadataQuery, tabDataQuery }}
     >
