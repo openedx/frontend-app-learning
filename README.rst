@@ -44,11 +44,16 @@ The first release is ``1.0.0-alpha.1``, on the ``latest`` dist-tag. Both
 ``.releaserc`` and the ``Release CI`` workflow already know the whole layout,
 so a new line starts publishing as soon as its branch is pushed.
 
+This repository is no longer branched or tagged for Open edX releases in its
+own right. It participates by published version instead, per
+`OEP-10 ADR 0003`_.
+
 The legacy micro-frontend lives on in the `legacy-mfe`_ branch, cut from the
 last commit before this conversion. Open edX releases that still ship the
 micro-frontend are cut from there.
 
 .. _OEP-10 ADR 0002: https://docs.openedx.org/projects/openedx-proposals/en/latest/processes/oep-0010/decisions/0002-frontend-stable-branches.html
+.. _OEP-10 ADR 0003: https://docs.openedx.org/projects/openedx-proposals/en/latest/processes/oep-0010/decisions/0003-frontend-release-strategy.html
 .. _legacy-mfe: https://github.com/openedx/frontend-app-learning/tree/legacy-mfe
 
 ***************
