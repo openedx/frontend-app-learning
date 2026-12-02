@@ -11,6 +11,7 @@ import { FormattedMessage } from '@edx/frontend-platform/i18n';
 import { useMarkPathwayAchievementsSeen, usePathway, usePathwayItems } from '../data/apiHooks';
 import { ItemBadge } from '../item-badge/ItemBadge';
 import { TabPage } from '../tab-page/TabPage';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
 import { messages } from './messages';
 import { ItemCard } from './ItemCard';
 import { PathwayOverview } from './PathwayOverview';
@@ -79,7 +80,7 @@ export const PathwayOutline = () => {
 
   return (
     <TabPage
-      activeTabSlug="outline"
+      activeTabSlug={PATHWAY_TAB_SLUGS.OUTLINE}
       pathwayId={pathwayId}
       pathwayStatus={{
         metadataQuery,
