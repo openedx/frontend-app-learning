@@ -172,6 +172,7 @@ const OutlineTabContent = () => {
                     onClick={() => {
                       setExpandAll(!expandAll);
                     }}
+                    aria-label={intl.formatMessage(expandAll ? messages.collapseAllSections : messages.expandAllSections)}
                   >
                     {expandAll ? intl.formatMessage(messages.collapseAll) : intl.formatMessage(messages.expandAll)}
                   </Button>
