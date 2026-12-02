@@ -142,7 +142,7 @@ describe('Outline Tab', () => {
         course_blocks: { blocks: courseBlocks.blocks },
       });
       await fetchAndRender();
-      const expandedSectionNode = screen.getByRole('button', { name: /Title of Section/ });
+      const expandedSectionNode = screen.getByRole('button', { name: /Incomplete section/ });
       expect(expandedSectionNode).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -175,7 +175,7 @@ describe('Outline Tab', () => {
       await fetchAndRender();
 
       expect(screen.getByText('Custom outline')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /section/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Incomplete section/ })).not.toBeInTheDocument();
     });
 
     it('renders no section outline when an operation removes it', async () => {
@@ -186,24 +186,26 @@ describe('Outline Tab', () => {
       }]);
       await fetchAndRender();
 
-      expect(screen.getByRole('button', { name: 'Expand all' })).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /section/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Expand all sections' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Incomplete section/ })).not.toBeInTheDocument();
     });
 
     it('handles expand/collapse all button click', async () => {
       const user = userEvent.setup();
       await fetchAndRender();
-      // Button renders as "Expand All"
-      const expandButton = screen.getByRole('button', { name: 'Expand all' });
-      expect(expandButton).toBeInTheDocument();
+      // Button renders as "Expand all", announced as "Expand all sections"
+      const expandButton = screen.getByRole('button', { name: 'Expand all sections' });
+      expect(expandButton).toHaveTextContent('Expand all');
 
       // Section initially renders collapsed
-      const collapsedSectionNode = screen.getByRole('button', { name: /section/ });
+      const collapsedSectionNode = screen.getByRole('button', { name: /Incomplete section/ });
       expect(collapsedSectionNode).toHaveAttribute('aria-expanded', 'false');
 
       // Click to expand section
       await user.click(expandButton);
       await waitFor(() => expect(collapsedSectionNode).toHaveAttribute('aria-expanded', 'true'));
+      expect(expandButton).toHaveAccessibleName('Collapse all sections');
+      expect(expandButton).toHaveTextContent('Collapse all');
 
       // Click to collapse section
       await user.click(expandButton);
@@ -385,7 +387,7 @@ describe('Outline Tab', () => {
       it('dismisses message', async () => {
         expect(screen.getByTestId('alert-container-welcome')).toBeInTheDocument();
         const dismissButton = screen.queryByRole('button', { name: 'Dismiss' });
-        const expandButton = screen.queryByRole('button', { name: 'Expand all' });
+        const expandButton = screen.queryByRole('button', { name: 'Expand all sections' });
 
         fireEvent.click(dismissButton);
 
@@ -1642,16 +1644,16 @@ describe('Outline Tab', () => {
     it('opens and closes on its title and on its icon button', async () => {
       const user = userEvent.setup();
       await fetchAndRender();
-      const section = screen.getByRole('button', { name: /Title of Section/ });
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
       expect(section).toHaveAttribute('aria-expanded', 'false');
 
       await user.click(section);
       expect(section).toHaveAttribute('aria-expanded', 'true');
 
-      await user.click(within(section).getByRole('button', { name: 'Close' }));
+      await user.click(within(section).getByRole('button', { name: 'Close section Title of Section' }));
       expect(section).toHaveAttribute('aria-expanded', 'false');
 
-      await user.click(within(section).getByRole('button', { name: 'Open' }));
+      await user.click(within(section).getByRole('button', { name: 'Open section Title of Section' }));
       expect(section).toHaveAttribute('aria-expanded', 'true');
     });
 

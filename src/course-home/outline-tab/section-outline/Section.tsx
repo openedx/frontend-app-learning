@@ -4,7 +4,6 @@ import { Collapsible, IconButton } from '@openedx/paragon';
 import { Minus, Plus } from '@openedx/paragon/icons';
 
 import { useOutlineTabData } from '../../data/apiHooks';
-import genericMessages from '../../../generic/messages';
 import messages from '../messages';
 import SectionTitle from './SectionTitle';
 import SequenceLink from './SequenceLink';
@@ -63,7 +62,7 @@ const Section: React.FC<Props> = ({
         }}
         iconWhenClosed={(
           <IconButton
-            alt={intl.formatMessage(messages.openSection)}
+            alt={intl.formatMessage(messages.openSection, { sectionTitle: title })}
             iconAs={Plus}
             onClick={() => {
               setOpen(true);
@@ -73,7 +72,7 @@ const Section: React.FC<Props> = ({
         )}
         iconWhenOpen={(
           <IconButton
-            alt={intl.formatMessage(genericMessages.close)}
+            alt={intl.formatMessage(messages.closeSection, { sectionTitle: title })}
             iconAs={Minus}
             onClick={() => {
               setOpen(false);
