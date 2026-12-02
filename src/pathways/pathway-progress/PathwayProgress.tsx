@@ -3,6 +3,7 @@ import { FormattedMessage } from '@edx/frontend-platform/i18n';
 import { Col, Row, Stack } from '@openedx/paragon';
 import { usePathway, usePathwayAchievements, usePathwayProgress } from '../data/apiHooks';
 import { TabPage } from '../tab-page/TabPage';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
 import messages from './messages';
 import { AchievementsInfo } from './AchievementsInfo';
 import { PathwayCompletion } from './pathway-completion/PathwayCompletion';
@@ -27,7 +28,7 @@ export const PathwayProgress = () => {
 
   return (
     <TabPage
-      activeTabSlug="progress"
+      activeTabSlug={PATHWAY_TAB_SLUGS.PROGRESS}
       pathwayId={pathwayId}
       pathwayStatus={{
         metadataQuery,
