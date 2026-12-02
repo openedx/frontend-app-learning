@@ -11,6 +11,10 @@
       "matchPackagePatterns": ["@edx", "@openedx"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
+    },
+    {
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "update-lockfile"
     }
   ]
 }
