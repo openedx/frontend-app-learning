@@ -25,6 +25,11 @@ export const surveyLoader = (args: LoaderFunctionArgs) => (
   redirect(`${getSiteConfig().lmsBaseUrl}/courses/${getCourseId(args)}/survey`)
 );
 
+// The LMS's generic embargo page, the one the legacy courseware view also redirects to.
+export const embargoLoader = () => (
+  redirect(`${getSiteConfig().lmsBaseUrl}/embargo/blocked-message/courseware/default/`)
+);
+
 // consentPath comes from the address, which anyone can write: only a path is followed, so the learner stays on the LMS.
 const isPath = (value: string) => value.startsWith('/') && !value.startsWith('//');
 
