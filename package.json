@@ -1,7 +1,7 @@
 {
   "name": "@openedx/frontend-app-learning",
   "version": "0.0.0-dev",
-  "packageManager": "npm@11.12.1",
+  "packageManager": "npm@11.21.3",
   "description": "Open edX Learning frontend app",
   "repository": {
     "type": "git",
