@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Alert,
   Button,
@@ -7,9 +7,9 @@ import {
 
 import { CheckCircle, Shuffle } from '@openedx/paragon/icons';
 import { FormattedMessage } from '@openedx/frontend-base';
-import { useMarkPathwayAchievementsSeen, usePathway, usePathwayItems } from '../data/apiHooks';
+import { useMarkPathwayAchievementsSeen } from '../data/apiHooks';
+import type { PathwayData, PathwayItemData } from '../data/types';
 import { ItemBadge } from '../item-badge/ItemBadge';
-import { TabPage } from '../tab-page/TabPage';
 import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
 import { getPathwayTabUrl } from '../urls';
 import { messages } from './messages';
@@ -65,75 +65,61 @@ const ResumePathwayAlert = ({ categoryLabel, resumeUrl }: ResumePathwayAlertProp
   </Alert>
 );
 
-export const PathwayOutline = () => {
-  const { pathwayId } = useParams();
+export interface PathwayOutlineProps {
+  pathwayId: string;
+  pathway?: PathwayData['pathway'];
+  progress?: PathwayData['progress'];
+  items: PathwayItemData[];
+}
 
-  const metadataQuery = usePathway(pathwayId);
-  const itemsQuery = usePathwayItems(pathwayId);
-
-  const {
-    pathway,
-    progress,
-  } = metadataQuery.data ?? {};
-
-  const items = itemsQuery.data;
-
-  return (
-    <TabPage
-      activeTabSlug={PATHWAY_TAB_SLUGS.OUTLINE}
-      pathwayId={pathwayId}
-      pathwayStatus={{
-        metadataQuery,
-        tabDataQuery: itemsQuery,
-      }}
-    >
-      <Row className="w-100 m-0">
-        <Col xs={12} md={8} lg={9} className="p-0">
-          <Stack gap={2} className="align-items-start mb-5">
-            <h1 className="mb-0">
-              {pathway?.content.displayName}
-            </h1>
-            {pathway?.categoryLabel && (
-              <ItemBadge
-                categoryLabel={pathway.categoryLabel}
-                categoryBackgroundColor={pathway.categoryBackgroundColor}
-                categoryTextColor={pathway.categoryTextColor}
-              />
-            )}
-          </Stack>
-          {pathwayId && progress?.hasNewAchievements && (
-            <AchievementsAlert pathwayId={pathwayId} />
-          )}
-          {progress?.resumeUrl && (
-            <ResumePathwayAlert
-              categoryLabel={pathway?.categoryLabel ?? ''}
-              resumeUrl={progress.resumeUrl}
-            />
-          )}
-          <Stack className="mt-5" gap={2} direction="horizontal">
-            <Icon className="text-info-900 bg-info-200" src={Shuffle} />
-            <FormattedMessage
-              {...messages.completeMessage}
-              values={{
-                count: items?.length,
-              }}
-            />
-          </Stack>
-          <Stack className="my-3" gap={3}>
-            {items?.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
-          </Stack>
-        </Col>
-        <Col xs={12} md={4} lg={3} className="p-0 pl-md-4 mb-4">
-          <PathwayOverview
-            categoryLabel={pathway?.categoryLabel ?? ''}
-            completed={progress?.completedItemCount ?? 0}
-            total={pathway?.itemCount ?? 0}
-            detailsUrl={pathway?.detailsUrl}
+export const PathwayOutline = ({
+  pathwayId, pathway, progress, items,
+}: PathwayOutlineProps) => (
+  <Row className="w-100 m-0">
+    <Col xs={12} md={8} lg={9} className="p-0">
+      <Stack gap={2} className="align-items-start mb-5">
+        <h1 className="mb-0">
+          {pathway?.content.displayName}
+        </h1>
+        {pathway?.categoryLabel && (
+          <ItemBadge
+            categoryLabel={pathway.categoryLabel}
+            categoryBackgroundColor={pathway.categoryBackgroundColor}
+            categoryTextColor={pathway.categoryTextColor}
           />
-        </Col>
-      </Row>
-    </TabPage>
-  );
-};
+        )}
+      </Stack>
+      {progress?.hasNewAchievements && (
+        <AchievementsAlert pathwayId={pathwayId} />
+      )}
+      {progress?.resumeUrl && (
+        <ResumePathwayAlert
+          categoryLabel={pathway?.categoryLabel ?? ''}
+          resumeUrl={progress.resumeUrl}
+        />
+      )}
+      <Stack className="mt-5" gap={2} direction="horizontal">
+        <Icon className="text-info-900 bg-info-200" src={Shuffle} />
+        <FormattedMessage
+          {...messages.completeMessage}
+          values={{
+            count: items.length,
+          }}
+        />
+      </Stack>
+      <Stack className="my-3" gap={3}>
+        {items.map((item) => (
+          <ItemCard key={item.id} item={item} />
+        ))}
+      </Stack>
+    </Col>
+    <Col xs={12} md={4} lg={3} className="p-0 pl-md-4 mb-4">
+      <PathwayOverview
+        categoryLabel={pathway?.categoryLabel ?? ''}
+        completed={progress?.completedItemCount ?? 0}
+        total={pathway?.itemCount ?? 0}
+        detailsUrl={pathway?.detailsUrl}
+      />
+    </Col>
+  </Row>
+);

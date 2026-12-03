@@ -1,84 +1,67 @@
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 
-import { DECODE_ROUTES } from '@src/constants';
-import { getPathway, getPathwayItems, markPathwayAchievementsSeen } from '@src/pathways/data/api';
+import * as api from '@src/pathways/data/api';
 import { dataEngineering } from '@src/pathways/data/__fixtures__/pathways';
 import { dataEngineeringItems } from '@src/pathways/data/__fixtures__/pathwayItems';
 import type { PathwayData } from '@src/pathways/data/types';
-import {
-  fireEvent, initializeMockApp, render, screen, waitFor,
-} from '@src/setupTest';
+import { render } from '@src/tests/render';
 
 import { PathwayOutline } from './PathwayOutline';
 
-// The header is not what is tested here, and it needs the whole platform setup to render.
-jest.mock('@src/plugin-slots/HeaderSlot', () => () => null);
-
-jest.mock('@src/pathways/data/api', () => ({
-  getPathway: jest.fn(),
-  getPathwayItems: jest.fn(),
-  markPathwayAchievementsSeen: jest.fn(),
-}));
-
-const mockGetPathway = getPathway as jest.MockedFunction<typeof getPathway>;
-const mockGetPathwayItems = getPathwayItems as jest.MockedFunction<typeof getPathwayItems>;
-const mockMarkPathwayAchievementsSeen = (
-  markPathwayAchievementsSeen as jest.MockedFunction<typeof markPathwayAchievementsSeen>
-);
+const mockMarkPathwayAchievementsSeen = jest.spyOn(api, 'markPathwayAchievementsSeen');
 
 const pathwayId = dataEngineering.pathway.id;
 const resumeUrl = 'http://localhost:18000/courses/course-v1:edX+DE101+2026/jump_to/block-v1:edX+DE101+2026+type@vertical+block@unit';
 
-const withProgress = (progress: Partial<NonNullable<PathwayData['progress']>>): PathwayData => ({
-  ...dataEngineering,
-  progress: { completedItemCount: 3, ...progress },
-});
-
-const renderComponent = () => render(
-  <MemoryRouter initialEntries={[`/pathway/${pathwayId}/outline`]}>
-    <Routes>
-      <Route path={DECODE_ROUTES.PATHWAY_OUTLINE} element={<PathwayOutline />} />
-      <Route path={DECODE_ROUTES.PATHWAY_ACHIEVEMENTS} element={<div>Achievements page</div>} />
-    </Routes>
-  </MemoryRouter>,
+const renderComponent = (progress?: Partial<NonNullable<PathwayData['progress']>>) => render(
+  <PathwayOutline
+    pathwayId={pathwayId}
+    pathway={dataEngineering.pathway}
+    progress={progress && { completedItemCount: 3, ...progress }}
+    items={dataEngineeringItems}
+  />,
+  { wrapWithRouter: true },
 );
 
 describe('PathwayOutline', () => {
-  beforeAll(() => {
-    initializeMockApp();
-  });
-
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockGetPathway.mockResolvedValue(dataEngineering);
-    mockGetPathwayItems.mockResolvedValue(dataEngineeringItems);
+    mockMarkPathwayAchievementsSeen.mockReset();
     mockMarkPathwayAchievementsSeen.mockResolvedValue(undefined);
   });
 
-  it('shows no alerts when there is nothing to resume and no new achievements', async () => {
+  it('shows the pathway and a card for each of its items', () => {
     renderComponent();
 
-    expect(await screen.findByRole('heading', { name: dataEngineering.pathway.content.displayName })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: dataEngineering.pathway.content.displayName }))
+      .toBeInTheDocument();
+    dataEngineeringItems.forEach(({ displayName }) => {
+      expect(screen.getByText(displayName)).toBeInTheDocument();
+    });
+  });
+
+  it('shows no alerts when there is nothing to resume and no new achievements', () => {
+    renderComponent();
+
     expect(screen.queryByText('Pick up where you left off')).not.toBeInTheDocument();
     expect(screen.queryByText('Congratulations! You have achievements available.')).not.toBeInTheDocument();
   });
 
-  it('links to where the learner left off when there is something to resume', async () => {
-    mockGetPathway.mockResolvedValue(withProgress({ resumeUrl }));
-    renderComponent();
+  it('links to where the learner left off when there is something to resume', () => {
+    renderComponent({ resumeUrl });
 
-    expect(await screen.findByText('Pick up where you left off')).toBeInTheDocument();
+    expect(screen.getByText('Pick up where you left off')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Resume Bootcamp' })).toHaveAttribute('href', resumeUrl);
   });
 
-  it('marks the new achievements as seen and goes to them from the alert', async () => {
-    mockGetPathway.mockResolvedValue(withProgress({ hasNewAchievements: true }));
-    renderComponent();
+  it('links to the new achievements, and marks them as seen when followed', async () => {
+    renderComponent({ hasNewAchievements: true });
 
-    expect(await screen.findByText('Congratulations! You have achievements available.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'View achievements' }));
+    expect(screen.getByText('Congratulations! You have achievements available.')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'View achievements' });
+    expect(link).toHaveAttribute('href', `/learning/pathway/${pathwayId}/achievements`);
 
-    expect(await screen.findByText('Achievements page')).toBeInTheDocument();
+    fireEvent.click(link);
+
     await waitFor(() => expect(mockMarkPathwayAchievementsSeen).toHaveBeenCalledWith(pathwayId));
   });
 });
