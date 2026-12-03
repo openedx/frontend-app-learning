@@ -37,6 +37,7 @@ export { default as ContentIFrame } from './courseware/course/sequence/Unit/Cont
 export { getIFrameUrl } from './courseware/course/sequence/Unit/urls';
 export { default as UnitNavigation } from './courseware/course/sequence/sequence-navigation/UnitNavigation';
 export { CompletionIcon } from './courseware/course/sidebar/sidebars/course-outline/components/CompletionIcon';
+export { PathwayTabLink } from './pathways/pathway-tabs/PathwayTabLink';
 
 // Data a widget cannot get from its slot's props.
 export { useExamsData } from './course-home/progress-tab/hooks';
