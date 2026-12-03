@@ -1,7 +1,7 @@
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
+import { Container } from '@openedx/paragon';
 
-import Tabs from '@src/generic/tabs/Tabs';
-import { PathwayTabLinksSlot } from '@src/plugin-slots/PathwayTabLinksSlot';
+import PathwayTabLinksSlot from '@src/slots/PathwayTabLinksSlot';
 import type { PathwayTabMetadata } from './types';
 import messages from './messages';
 
@@ -14,15 +14,15 @@ export const PathwayTabsNavigation = ({ tabs, activeTabSlug }: PathwayTabsNaviga
   const intl = useIntl();
 
   return (
-    <div className="mb-3 learning-pathway-tabs-navigation">
-      <div className="container-xl">
-        <Tabs
-          className="nav-underline-tabs"
-          aria-label={intl.formatMessage(messages.pathwayMaterial)}
-        >
+    <nav
+      className="mb-3 border-bottom"
+      aria-label={intl.formatMessage(messages.pathwayMaterial)}
+    >
+      <Container fluid size="xl">
+        <div className="nav nav-tabs flex-nowrap border-bottom-0">
           <PathwayTabLinksSlot tabs={tabs} activeTabSlug={activeTabSlug} />
-        </Tabs>
-      </div>
-    </div>
+        </div>
+      </Container>
+    </nav>
   );
 };

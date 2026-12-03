@@ -1,13 +1,11 @@
 import { type ReactNode } from 'react';
 import { Helmet } from 'react-helmet';
 
-import { useIntl } from '@edx/frontend-platform/i18n';
-import { FooterSlot } from '@edx/frontend-component-footer';
-import { getConfig } from '@edx/frontend-platform';
+import { getSiteConfig, useIntl } from '@openedx/frontend-base';
+import { Container } from '@openedx/paragon';
 
 import { deriveView, type TabStatus } from '@src/tab-page/utils';
 import PageLoading from '@src/generic/PageLoading';
-import HeaderSlot from '@src/plugin-slots/HeaderSlot';
 
 import messages from './messages';
 import type { PathwayData } from '../data/types';
@@ -30,10 +28,7 @@ export const TabPage = ({
   children,
 }: TabPageProps) => {
   const intl = useIntl();
-  const {
-    pathway,
-    provider,
-  } = pathwayStatus.metadataQuery.data ?? {};
+  const { pathway } = pathwayStatus.metadataQuery.data ?? {};
   const title = pathway?.content.displayName ?? '';
   const tabs = usePathwayTabs(pathwayId);
   const activeTabTitle = tabs.find((tab) => tab.tabId === activeTabSlug)?.title;
@@ -67,27 +62,22 @@ export const TabPage = ({
   const renderLoadedTabPage = () => (
     <>
       <Helmet>
-        <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getConfig().SITE_NAME}`}</title>
+        <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getSiteConfig().siteName}`}</title>
       </Helmet>
-      <main className="d-flex flex-column flex-grow-1">
+      <div className="d-flex flex-column flex-grow-1">
         <PathwayTabsNavigation tabs={tabs} activeTabSlug={activeTabSlug} />
-        <div id="main-content" className="container-xl">
+        <Container as="main" size="xl" className="d-flex flex-column flex-grow-1">
           {children}
-        </div>
-      </main>
+        </Container>
+      </div>
     </>
   );
 
   return (
     <>
-      <HeaderSlot
-        courseOrg={provider?.name ?? ''}
-        courseTitle={title}
-      />
       {isPending && renderLoading()}
       {shouldRenderContent && renderLoadedTabPage()}
       {isError && renderError()}
-      <FooterSlot />
     </>
   );
 };

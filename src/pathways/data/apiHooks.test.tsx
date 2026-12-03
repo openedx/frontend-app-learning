@@ -1,9 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import {
-  getPathway, getPathwayAchievements, getPathwayProgress, getPathwaysByCourse,
-} from './api';
+import * as api from './api';
 import {
   useCoursePathways, usePathway, usePathwayAchievements, usePathwayProgress,
 } from './apiHooks';
@@ -17,17 +15,10 @@ import {
   pathwaysByCourse,
 } from './__fixtures__/pathways';
 
-jest.mock('./api', () => ({
-  getPathway: jest.fn(),
-  getPathwayAchievements: jest.fn(),
-  getPathwayProgress: jest.fn(),
-  getPathwaysByCourse: jest.fn(),
-}));
-
-const mockGetPathway = getPathway as jest.MockedFunction<typeof getPathway>;
-const mockGetPathwayAchievements = getPathwayAchievements as jest.MockedFunction<typeof getPathwayAchievements>;
-const mockGetPathwayProgress = getPathwayProgress as jest.MockedFunction<typeof getPathwayProgress>;
-const mockGetPathwaysByCourse = getPathwaysByCourse as jest.MockedFunction<typeof getPathwaysByCourse>;
+const mockGetPathway = jest.spyOn(api, 'getPathway');
+const mockGetPathwayAchievements = jest.spyOn(api, 'getPathwayAchievements');
+const mockGetPathwayProgress = jest.spyOn(api, 'getPathwayProgress');
+const mockGetPathwaysByCourse = jest.spyOn(api, 'getPathwaysByCourse');
 
 const buildWrapper = () => {
   const queryClient = new QueryClient({
@@ -105,6 +96,14 @@ describe('course-pathways apiHooks', () => {
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
       expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
       expect(result.current.data).toEqual(dataEngineering);
+    });
+
+    it('does not request anything when disabled', () => {
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathway(pathwayId, { enabled: false }), { wrapper });
+
+      expect(result.current.fetchStatus).toBe('idle');
+      expect(mockGetPathway).not.toHaveBeenCalled();
     });
 
     it('does not request anything without a pathway', () => {

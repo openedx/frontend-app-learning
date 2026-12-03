@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 import { MemoryRouter } from 'react-router-dom';
 
 import { useCoursePathways } from '../data/apiHooks';
@@ -94,7 +94,7 @@ describe('CoursePathwaysStrip', () => {
   it('links every visible pathway to its outline', () => {
     const { container } = renderComponent();
     expect(getVisibleLabels(container).map((label) => label.getAttribute('href'))).toEqual(
-      pathways.map((pathway) => `/pathway/${pathway.pathway.id}/outline`),
+      pathways.map((pathway) => `/learning/pathway/${pathway.pathway.id}/outline`),
     );
   });
 

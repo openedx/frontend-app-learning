@@ -25,10 +25,12 @@ export const useCoursePathways = (courseId?: string) => useQuery({
   select: (pathwaysByCourse): PathwayData[] => pathwaysByCourse[courseId!] ?? [],
 });
 
-// The given pathway, with the learner's progress in it.
-export const usePathway = (pathwayId?: string) => useQuery({
+// The given pathway, with the learner's progress in it. With `enabled: false` it only reads what the pathway page
+// has already loaded.
+export const usePathway = (pathwayId?: string, { enabled = true }: { enabled?: boolean } = {}) => useQuery({
   queryKey: pathwayQueryKeys.pathway(pathwayId!),
   queryFn: pathwayId ? () => getPathway(pathwayId) : skipToken,
+  enabled,
 });
 
 // The learner's progress in the given pathway.

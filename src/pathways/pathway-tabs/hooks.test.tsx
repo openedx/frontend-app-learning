@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 
 import { usePathwayTabs } from './hooks';
 
@@ -10,9 +10,9 @@ describe('usePathwayTabs', () => {
     const { result } = renderHook(() => usePathwayTabs('pathway-1'), { wrapper });
 
     expect(result.current).toEqual([
-      { tabId: 'outline', title: 'Outline', url: '/pathway/pathway-1/outline' },
-      { tabId: 'progress', title: 'Progress', url: '/pathway/pathway-1/progress' },
-      { tabId: 'achievements', title: 'Achievements', url: '/pathway/pathway-1/achievements' },
+      { tabId: 'outline', title: 'Outline', url: '/learning/pathway/pathway-1/outline' },
+      { tabId: 'progress', title: 'Progress', url: '/learning/pathway/pathway-1/progress' },
+      { tabId: 'achievements', title: 'Achievements', url: '/learning/pathway/pathway-1/achievements' },
     ]);
   });
 
