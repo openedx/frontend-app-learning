@@ -1,4 +1,4 @@
-import { FormattedMessage, useIntl } from '@edx/frontend-platform/i18n';
+import { FormattedMessage, useIntl } from '@openedx/frontend-base';
 import { DataTable } from '@openedx/paragon';
 
 import type { GradeData } from '@src/pathways/data/types';
@@ -21,7 +21,7 @@ const ProgressCell = ({ value }: { value: number }) => (
 );
 
 // Green when the course is passed, red otherwise
-const CurrentGradeCell = ({ value, row }: { value: number, row: { original: GradeData } }) => {
+const CurrentGradeCell = ({ value, row }: { value: number; row: { original: GradeData } }) => {
   if (row.original.progress === 0) {
     return <>-</>;
   }

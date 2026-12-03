@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedMessage } from '@openedx/frontend-base';
 import { Col, Row, Stack } from '@openedx/paragon';
 import { usePathway, usePathwayAchievements, usePathwayProgress } from '../data/apiHooks';
 import { TabPage } from '../tab-page/TabPage';

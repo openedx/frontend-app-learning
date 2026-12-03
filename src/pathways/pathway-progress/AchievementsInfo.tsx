@@ -1,6 +1,6 @@
 import { generatePath, Link } from 'react-router-dom';
 
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedMessage } from '@openedx/frontend-base';
 import { Button } from '@openedx/paragon';
 
 import { DECODE_ROUTES } from '@src/constants';
