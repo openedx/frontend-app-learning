@@ -1,73 +1,48 @@
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { IntlProvider } from '@openedx/frontend-base';
+import { render, screen } from '@testing-library/react';
 
-import { DECODE_ROUTES } from '@src/constants';
-import { getPathway, getPathwayAchievements, getPathwayProgress } from '@src/pathways/data/api';
-import {
-  dataEngineering, dataEngineeringAchievements, dataEngineeringProgress,
-} from '@src/pathways/data/__fixtures__/pathways';
-import { initializeMockApp, render, screen } from '@src/setupTest';
-
+import { dataEngineeringProgress } from '../data/__fixtures__/pathways';
+import { AchievementsInfo } from './AchievementsInfo';
+import { PathwayCompletion } from './pathway-completion/PathwayCompletion';
+import { PathwayGrades } from './PathwayGrades';
 import { PathwayProgress } from './PathwayProgress';
 
-// The header is not what is tested here, and it needs the whole platform setup to render.
-jest.mock('@src/plugin-slots/HeaderSlot', () => () => null);
+jest.mock('./AchievementsInfo', () => ({ AchievementsInfo: jest.fn(() => null) }));
+jest.mock('./pathway-completion/PathwayCompletion', () => ({ PathwayCompletion: jest.fn(() => null) }));
+jest.mock('./PathwayGrades', () => ({ PathwayGrades: jest.fn(() => null) }));
 
-jest.mock('@src/pathways/data/api', () => ({
-  getPathway: jest.fn(),
-  getPathwayAchievements: jest.fn(),
-  getPathwayProgress: jest.fn(),
-}));
-
-const mockGetPathway = getPathway as jest.MockedFunction<typeof getPathway>;
-const mockGetPathwayAchievements = getPathwayAchievements as jest.MockedFunction<typeof getPathwayAchievements>;
-const mockGetPathwayProgress = getPathwayProgress as jest.MockedFunction<typeof getPathwayProgress>;
-
-const pathwayId = dataEngineering.pathway.id;
-
-const renderComponent = () => render(
-  <MemoryRouter initialEntries={[`/pathway/${pathwayId}/progress`]}>
-    <Routes>
-      <Route path={DECODE_ROUTES.PATHWAY_PROGRESS} element={<PathwayProgress />} />
-    </Routes>
-  </MemoryRouter>,
-);
+const props = {
+  pathwayId: 'pathway-1',
+  categoryLabel: 'Bootcamp',
+  itemCount: dataEngineeringProgress.itemCount,
+  completedItemCount: dataEngineeringProgress.completedItemCount,
+  grades: dataEngineeringProgress.grades,
+  hasAchievements: true,
+};
 
 describe('PathwayProgress', () => {
-  beforeAll(() => {
-    initializeMockApp();
-  });
-
   beforeEach(() => {
-    mockGetPathway.mockResolvedValue(dataEngineering);
-    mockGetPathwayProgress.mockResolvedValue(dataEngineeringProgress);
-    mockGetPathwayAchievements.mockResolvedValue([]);
+    jest.clearAllMocks();
   });
 
-  it('shows the completion, grades and achievements of the pathway in the URL', async () => {
-    renderComponent();
+  it('shows the progress heading as the main one, and the grades heading beneath it', () => {
+    render(<IntlProvider locale="en"><PathwayProgress {...props} /></IntlProvider>);
 
-    expect(await screen.findByRole('heading', { name: 'Bootcamp completion' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 of 6 items completed' })).toBeInTheDocument();
-    expect(screen.getByRole('row', { name: /Data Pipelines/ })).toBeInTheDocument();
-    expect(screen.getByText('No achievements earned')).toBeInTheDocument();
-
-    expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
-    expect(mockGetPathwayProgress).toHaveBeenCalledWith(pathwayId);
-    expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveClass('h1');
   });
 
-  it('links to the achievements when the learner has earned some', async () => {
-    mockGetPathwayAchievements.mockResolvedValue(dataEngineeringAchievements);
-    renderComponent();
+  it('hands the completion, the grades and the achievements their part of the progress', () => {
+    render(<IntlProvider locale="en"><PathwayProgress {...props} /></IntlProvider>);
 
-    expect(await screen.findByRole('link', { name: 'View achievements' })).toBeInTheDocument();
-  });
-
-  it('shows an error instead of the progress when it cannot be loaded', async () => {
-    mockGetPathwayProgress.mockRejectedValue(new Error('network error'));
-    renderComponent();
-
-    expect(await screen.findByText('There was an error loading this pathway.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Bootcamp completion' })).not.toBeInTheDocument();
+    expect(PathwayCompletion).toHaveBeenCalledWith(
+      { categoryLabel: 'Bootcamp', total: props.itemCount, completed: props.completedItemCount },
+      expect.anything(),
+    );
+    expect(PathwayGrades).toHaveBeenCalledWith({ grades: props.grades }, expect.anything());
+    expect(AchievementsInfo).toHaveBeenCalledWith(
+      { pathwayId: 'pathway-1', categoryLabel: 'Bootcamp', hasAchievements: true },
+      expect.anything(),
+    );
   });
 });

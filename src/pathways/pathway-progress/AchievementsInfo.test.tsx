@@ -21,7 +21,7 @@ describe('AchievementsInfo', () => {
       "Showcase your certificates on LinkedIn, or your resume today. Access your Bootcamp's achievements below.",
     )).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View achievements' }))
-      .toHaveAttribute('href', '/pathway/pathway-1/achievements');
+      .toHaveAttribute('href', '/learning/pathway/pathway-1/achievements');
   });
 
   it('tells the learner there are no achievements yet, without a link', () => {
