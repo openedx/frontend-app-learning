@@ -1,10 +1,10 @@
-import { generatePath, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedMessage } from '@openedx/frontend-base';
 import { Button } from '@openedx/paragon';
 
-import { DECODE_ROUTES } from '@src/constants';
-
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import messages from './messages';
 
 export interface AchievementsInfoProps {
@@ -30,7 +30,7 @@ export const AchievementsInfo = ({ pathwayId, categoryLabel, hasAchievements }: 
       {hasAchievements && (
         <Button
           as={Link}
-          to={generatePath(DECODE_ROUTES.PATHWAY_ACHIEVEMENTS, { pathwayId })}
+          to={getPathwayTabUrl(pathwayId, PATHWAY_TAB_SLUGS.ACHIEVEMENTS)}
           variant="outline-primary"
           className="w-100"
         >

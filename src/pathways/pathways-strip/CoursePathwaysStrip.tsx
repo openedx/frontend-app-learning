@@ -1,10 +1,11 @@
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
-import { generatePath, Link } from 'react-router-dom';
-
-import { DECODE_ROUTES } from '@src/constants';
+import { FormattedMessage } from '@openedx/frontend-base';
+import { Container } from '@openedx/paragon';
+import { Link } from 'react-router-dom';
 
 import { useCoursePathways } from '../data/apiHooks';
 import type { PathwayData } from '../data/types';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import { MorePathwaysPopover } from './MorePathwaysPopover';
 import { useVisiblePathways } from './hooks';
 import messages from './messages';
@@ -20,7 +21,7 @@ export interface CoursePathwaysStripProps {
 
 const PathwayLabel = ({ pathway, isMeasure = false }: PathwayLabelProps) => (
   <Link
-    to={generatePath(DECODE_ROUTES.PATHWAY_OUTLINE, { pathwayId: pathway.pathway.id })}
+    to={getPathwayTabUrl(pathway.pathway.id, PATHWAY_TAB_SLUGS.OUTLINE)}
     className="course-pathways-strip-label text-white"
     tabIndex={isMeasure ? -1 : undefined}
   >
@@ -43,7 +44,7 @@ export const CoursePathwaysStrip = ({ courseId }: CoursePathwaysStripProps) => {
 
   return (
     <div className="course-pathways-strip bg-primary text-white small">
-      <div className="container-xl d-flex align-items-center py-2">
+      <Container fluid size="xl" className="d-flex align-items-center py-2">
         <span className="text-gray-200 flex-shrink-0 mr-3">
           <FormattedMessage {...messages.includedIn} />
         </span>
@@ -58,7 +59,7 @@ export const CoursePathwaysStrip = ({ courseId }: CoursePathwaysStripProps) => {
             ))}
           </div>
         </div>
-      </div>
+      </Container>
     </div>
   );
 };

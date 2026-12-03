@@ -1,17 +1,11 @@
 import { render, screen } from '@testing-library/react';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 import { MemoryRouter } from 'react-router-dom';
 import type { UseQueryResult } from '@tanstack/react-query';
 
-import HeaderSlot from '@src/plugin-slots/HeaderSlot';
 import { dataEngineering } from '../data/__fixtures__/pathways';
 import type { PathwayData } from '../data/types';
 import { TabPage } from './TabPage';
-
-jest.mock('@src/plugin-slots/HeaderSlot', () => jest.fn(() => <div>HeaderSlot</div>));
-jest.mock('@edx/frontend-component-footer', () => ({
-  FooterSlot: () => <div>FooterSlot</div>,
-}));
 
 const buildQuery = (query: Partial<UseQueryResult<PathwayData>>) => ({
   isPending: false,
@@ -48,17 +42,12 @@ describe('Pathway TabPage', () => {
     expect(screen.queryByText('Tab content')).not.toBeInTheDocument();
   });
 
-  it('renders the header, the tabs and the tab content once the pathway is loaded', () => {
+  it('renders the tabs and the tab content once the pathway is loaded', () => {
     renderComponent(buildQuery({ data: dataEngineering }));
 
-    expect(HeaderSlot).toHaveBeenCalledWith(
-      { courseOrg: 'MIT OpenCourseWare', courseTitle: 'Data Engineering Fundamentals' },
-      expect.anything(),
-    );
     const navigation = screen.getByRole('navigation', { name: 'Pathway Material' });
     expect(navigation).toContainElement(screen.getByRole('link', { name: 'Bootcamp' }));
     expect(screen.getByRole('link', { name: 'Progress' })).toHaveClass('active');
     expect(screen.getByText('Tab content')).toBeInTheDocument();
-    expect(screen.getByText('FooterSlot')).toBeInTheDocument();
   });
 });

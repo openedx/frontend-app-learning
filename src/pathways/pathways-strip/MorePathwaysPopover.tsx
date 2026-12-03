@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
 import {
   Badge, Button, ModalPopup, useToggle,
 } from '@openedx/paragon';
 import { ArrowDropDown } from '@openedx/paragon/icons';
-import { generatePath, Link } from 'react-router-dom';
-
-import { DECODE_ROUTES } from '@src/constants';
+import { Link } from 'react-router-dom';
 
 import type { PathwayData } from '../data/types';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import messages from './messages';
 
 export const MorePathwaysPopover = ({ pathways }: { pathways: PathwayData[] }) => {
@@ -40,7 +40,7 @@ export const MorePathwaysPopover = ({ pathways }: { pathways: PathwayData[] }) =
           <ul className="mb-0 pl-3">
             {pathways.map((pathway) => (
               <li key={pathway.pathway.id}>
-                <Link to={generatePath(DECODE_ROUTES.PATHWAY_OUTLINE, { pathwayId: pathway.pathway.id })}>
+                <Link to={getPathwayTabUrl(pathway.pathway.id, PATHWAY_TAB_SLUGS.OUTLINE)}>
                   {pathway.pathway.content.displayName}
                 </Link>
               </li>
