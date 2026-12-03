@@ -36,7 +36,7 @@ describe('PathwayAchievements', () => {
   ])('shows the tab heading %s', (_, achievements) => {
     renderComponent(achievements);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Your achievements' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your achievements' })).toBeInTheDocument();
   });
 
   it('tells the learner they have no achievements yet, instead of the cards, without achievements', () => {

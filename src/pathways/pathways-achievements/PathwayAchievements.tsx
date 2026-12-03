@@ -22,9 +22,9 @@ const NoAchievements = () => (
 
 export const PathwayAchievements = ({ achievements, categoryLabel }: PathwayAchievementsProps) => (
   <>
-    <h2 className="mb-4">
+    <h1 className="h2 mb-4">
       <FormattedMessage {...messages.heading} />
-    </h2>
+    </h1>
     {achievements.length ? (
       <CardGrid columnSizes={{
         xs: 12, sm: 6, lg: 4, xl: 3,
