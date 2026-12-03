@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { Button, Icon, Stack } from '@openedx/paragon';
 import { Article } from '@openedx/paragon/icons';
-import { FormattedDate, FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedDate, FormattedMessage } from '@openedx/frontend-base';
 
 import type { PathwayAchievementData } from '@src/pathways/data/types';
 
