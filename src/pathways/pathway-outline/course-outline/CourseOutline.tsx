@@ -1,4 +1,4 @@
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
 import { Spinner, Stack } from '@openedx/paragon';
 
 import { useCourseOutline } from '@src/pathways/data/apiHooks';

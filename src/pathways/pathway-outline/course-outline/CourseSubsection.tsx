@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { generatePath, Link } from 'react-router-dom';
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
 import { Stack } from '@openedx/paragon';
 
 import { DECODE_ROUTES } from '@src/constants';

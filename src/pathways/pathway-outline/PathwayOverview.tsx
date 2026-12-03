@@ -1,4 +1,4 @@
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedMessage } from '@openedx/frontend-base';
 import { Hyperlink, Icon } from '@openedx/paragon';
 import { ArrowOutward } from '@openedx/paragon/icons';
 

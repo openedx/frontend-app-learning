@@ -1,4 +1,4 @@
-import { FormattedMessage, useIntl } from '@edx/frontend-platform/i18n';
+import { FormattedMessage, useIntl } from '@openedx/frontend-base';
 import {
   ActionRow, Button, Card, Icon, IconButton, Stack, useToggle,
 } from '@openedx/paragon';

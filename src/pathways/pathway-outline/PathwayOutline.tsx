@@ -7,7 +7,7 @@ import {
 
 import { DECODE_ROUTES } from '@src/constants';
 import { CheckCircle, Shuffle } from '@openedx/paragon/icons';
-import { FormattedMessage } from '@edx/frontend-platform/i18n';
+import { FormattedMessage } from '@openedx/frontend-base';
 import { useMarkPathwayAchievementsSeen, usePathway, usePathwayItems } from '../data/apiHooks';
 import { ItemBadge } from '../item-badge/ItemBadge';
 import { TabPage } from '../tab-page/TabPage';

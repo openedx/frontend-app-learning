@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 
 import { useCourseOutline } from '@src/pathways/data/apiHooks';
 import { dataPipelinesOutline } from '@src/pathways/data/__fixtures__/courseOutline';

@@ -1,4 +1,4 @@
-import { logError } from '@edx/frontend-platform/logging';
+import { logError } from '@openedx/frontend-base';
 import { appId } from '@src/constants';
 import {
   skipToken, useMutation, useQuery, useQueryClient,

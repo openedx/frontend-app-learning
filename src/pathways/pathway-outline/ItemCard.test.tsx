@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 
 import type { PathwayItemData } from '@src/pathways/data/types';
 import { inProgressItem, notStartedItem } from '@src/pathways/data/__fixtures__/pathwayItems';

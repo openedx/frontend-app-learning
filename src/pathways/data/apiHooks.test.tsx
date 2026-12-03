@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { logError } from '@edx/frontend-platform/logging';
+import { getLoggingService, type MockLoggingService } from '@openedx/frontend-base';
 
 import * as api from './api';
 import {
@@ -25,9 +25,8 @@ import {
 import { dataEngineeringItems } from './__fixtures__/pathwayItems';
 import { dataPipelinesOutline } from './__fixtures__/courseOutline';
 
-jest.mock('@edx/frontend-platform/logging', () => ({
-  logError: jest.fn(),
-}));
+// The test setup installs a mock logging service, which logError reports to.
+const loggingService = getLoggingService() as MockLoggingService;
 
 const mockGetCourseOutline = jest.spyOn(api, 'getCourseOutline');
 const mockGetPathway = jest.spyOn(api, 'getPathway');
@@ -56,7 +55,7 @@ describe('course-pathways apiHooks', () => {
     mockGetPathwayProgress.mockReset();
     mockGetPathwaysByCourse.mockReset();
     mockMarkPathwayAchievementsSeen.mockReset();
-    (logError as jest.Mock).mockReset();
+    loggingService.logError.mockReset();
   });
 
   describe('useCoursePathways', () => {
@@ -219,7 +218,7 @@ describe('course-pathways apiHooks', () => {
       act(() => result.current.mutate(pathwayId));
 
       await waitFor(() => expect(result.current.isError).toBe(true));
-      expect(logError).toHaveBeenCalledWith(error);
+      expect(loggingService.logError).toHaveBeenCalledWith(error, undefined);
       await waitFor(() => expect(mockGetPathway).toHaveBeenCalledWith(pathwayId));
     });
   });

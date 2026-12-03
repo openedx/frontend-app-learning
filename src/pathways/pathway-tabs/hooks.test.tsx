@@ -20,7 +20,7 @@ describe('usePathwayTabs', () => {
     const { result } = renderHook(() => usePathwayTabs('pathway-1', 'Bootcamp'), { wrapper });
 
     expect(result.current[0]).toEqual(
-      { tabId: 'outline', title: 'Bootcamp', url: '/pathway/pathway-1/outline' },
+      { tabId: 'outline', title: 'Bootcamp', url: '/learning/pathway/pathway-1/outline' },
     );
   });
 
