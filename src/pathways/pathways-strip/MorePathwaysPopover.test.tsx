@@ -13,19 +13,20 @@ const renderComponent = (pathways: PathwayData[] = [dataEngineering, machineLear
 );
 
 describe('MorePathwaysPopover', () => {
-  it('renders the trigger with the number of pathways and an accessible label', () => {
+  it('renders the trigger with the number of pathways and an accessible label', async () => {
     renderComponent();
-    const trigger = screen.getByRole('button', { name: 'Show 2 more pathways' });
+    const trigger = await screen.findByRole('button', { name: 'Show 2 more pathways' });
     expect(trigger).toHaveTextContent('2');
   });
 
-  it('uses the singular accessible label for a single pathway', () => {
+  it('uses the singular accessible label for a single pathway', async () => {
     renderComponent([dataEngineering]);
-    expect(screen.getByRole('button', { name: 'Show 1 more pathway' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Show 1 more pathway' })).toBeInTheDocument();
   });
 
-  it('does not show the pathways until the trigger is clicked', () => {
+  it('does not show the pathways until the trigger is clicked', async () => {
     renderComponent();
+    await screen.findByRole('button', { name: 'Show 2 more pathways' });
     expect(screen.queryByText('Data Engineering Fundamentals')).not.toBeInTheDocument();
   });
 
