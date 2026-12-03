@@ -11,6 +11,7 @@ Learning's app declares these in its `slots` (see `src/slots.tsx`), so every sit
 | Widget | ID | Slot |
 |---|---|---|
 | [Course info](./LearningHeader/README.md#course-info) | `courseInfo` | the shell's header, `org.openedx.frontend.slot.header.primaryLinks.v1` |
+| [Pathway info](./LearningHeader/README.md#pathway-info) | `pathwayInfo` | the shell's header, `org.openedx.frontend.slot.header.primaryLinks.v1` |
 | [Help](./LearningHeader/README.md#help) | `org.openedx.frontend.widget.header.help.v1` | the shell's header, `org.openedx.frontend.slot.header.secondaryLinks.v1` |
 | [Dashboard menu item](./LearningHeader/README.md#dashboard) | `headerLinkDashboard` | the shell's header, `org.openedx.frontend.slot.header.authenticatedMenu.v1` |
 | [Course info strip](./CourseInfoStrip/README.md) | `courseInfoStrip` | the shell's header, `org.openedx.frontend.slot.header.masqueradeBar.v1` |
