@@ -1,61 +1,37 @@
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { IntlProvider } from '@openedx/frontend-base';
+import { render, screen } from '@testing-library/react';
 
-import { DECODE_ROUTES } from '@src/constants';
-import { getPathway, getPathwayAchievements } from '@src/pathways/data/api';
-import { dataEngineering, dataEngineeringAchievements } from '@src/pathways/data/__fixtures__/pathways';
-import { initializeMockApp, render, screen } from '@src/setupTest';
-
+import { dataEngineeringAchievements } from '../data/__fixtures__/pathways';
+import { CertificateCard } from './CertificateCard';
 import { PathwayAchievements } from './PathwayAchievements';
 
-// The header is not what is tested here, and it needs the whole platform setup to render.
-jest.mock('@src/plugin-slots/HeaderSlot', () => () => null);
-
-jest.mock('@src/pathways/data/api', () => ({
-  getPathway: jest.fn(),
-  getPathwayAchievements: jest.fn(),
+jest.mock('./CertificateCard', () => ({
+  CertificateCard: jest.fn(({ displayName }) => <div>{displayName}</div>),
 }));
 
-const mockGetPathway = getPathway as jest.MockedFunction<typeof getPathway>;
-const mockGetPathwayAchievements = getPathwayAchievements as jest.MockedFunction<typeof getPathwayAchievements>;
-
-const pathwayId = dataEngineering.pathway.id;
-
-const renderComponent = () => render(
-  <MemoryRouter initialEntries={[`/pathway/${pathwayId}/achievements`]}>
-    <Routes>
-      <Route path={DECODE_ROUTES.PATHWAY_ACHIEVEMENTS} element={<PathwayAchievements />} />
-    </Routes>
-  </MemoryRouter>,
+const renderComponent = (achievements = dataEngineeringAchievements) => render(
+  <IntlProvider locale="en">
+    <PathwayAchievements achievements={achievements} categoryLabel="Tutorial" />
+  </IntlProvider>,
 );
 
 describe('PathwayAchievements', () => {
-  beforeAll(() => {
-    initializeMockApp();
-  });
-
   beforeEach(() => {
-    mockGetPathway.mockResolvedValue(dataEngineering);
-    mockGetPathwayAchievements.mockResolvedValue(dataEngineeringAchievements);
+    jest.clearAllMocks();
   });
 
-  it('shows a card for each achievement of the pathway in the URL', async () => {
+  it('renders a card for each achievement, with the category label of the pathway', () => {
     renderComponent();
 
-    expect(await screen.findAllByRole('button', { name: 'View certificate' }))
-      .toHaveLength(dataEngineeringAchievements.length);
-    dataEngineeringAchievements.forEach(({ displayName }) => {
-      expect(screen.getByText(displayName)).toBeInTheDocument();
+    dataEngineeringAchievements.forEach((achievement) => {
+      expect(screen.getByText(achievement.displayName)).toBeInTheDocument();
+      expect(CertificateCard).toHaveBeenCalledWith({ ...achievement, categoryLabel: 'Tutorial' }, expect.anything());
     });
-
-    expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
-    expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
   });
 
-  it('shows an error instead of the achievements when they cannot be loaded', async () => {
-    mockGetPathwayAchievements.mockRejectedValue(new Error('network error'));
-    renderComponent();
+  it('renders no card without achievements', () => {
+    renderComponent([]);
 
-    expect(await screen.findByText('There was an error loading this pathway.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'View certificate' })).not.toBeInTheDocument();
+    expect(CertificateCard).not.toHaveBeenCalled();
   });
 });
