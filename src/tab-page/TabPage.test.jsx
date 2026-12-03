@@ -4,14 +4,11 @@ import { screen } from '@testing-library/react';
 import { render } from '@src/tests/render';
 import { TabPage } from './index';
 import { useToast } from '../generic/ToastContext';
-import CourseInfoStripSlot from '@src/slots/CourseInfoStripSlot';
 
 // We should not test `LoadedTabPage` page here, as `TabPage` is used only for passing `passthroughProps`.
 jest.mock('./LoadedTabPage', () => function LoadedTabPage() {
   return <div data-testid="LoadedTabPage" />;
 });
-
-jest.mock('@src/slots/CourseInfoStripSlot', () => jest.fn(() => <div data-testid="CourseInfoStripSlot" />));
 
 jest.mock('../generic/ToastContext', () => ({
   ...jest.requireActual('../generic/ToastContext'),
@@ -49,20 +46,6 @@ describe('Tab Page', () => {
   it('displays Loaded Tab Page', () => {
     render(<TabPage {...mockData} />, { wrapWithRouter: true });
     expect(screen.getByTestId('LoadedTabPage')).toBeInTheDocument();
-  });
-
-  it('renders the course info strip slot', () => {
-    render(<TabPage {...mockData} />, { wrapWithRouter: true });
-    expect(screen.getByTestId('CourseInfoStripSlot')).toBeInTheDocument();
-    expect(CourseInfoStripSlot).toHaveBeenCalledWith({ courseId: 'test-course' }, expect.anything());
-  });
-
-  it('does not render the course info strip slot while the course is loading', () => {
-    render(
-      <TabPage {...mockData} courseStatus={{ metadataQuery: { isPending: true }, tabDataQuery: {} }} />,
-      { wrapWithRouter: true },
-    );
-    expect(screen.queryByTestId('CourseInfoStripSlot')).not.toBeInTheDocument();
   });
 
   it('renders the content passed for above the page before the Loaded Tab Page', () => {

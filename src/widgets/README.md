@@ -13,6 +13,7 @@ Learning's app declares these in its `slots` (see `src/slots.tsx`), so every sit
 | [Course info](./LearningHeader/README.md#course-info) | `courseInfo` | the shell's header, `org.openedx.frontend.slot.header.primaryLinks.v1` |
 | [Help](./LearningHeader/README.md#help) | `org.openedx.frontend.widget.header.help.v1` | the shell's header, `org.openedx.frontend.slot.header.secondaryLinks.v1` |
 | [Dashboard menu item](./LearningHeader/README.md#dashboard) | `headerLinkDashboard` | the shell's header, `org.openedx.frontend.slot.header.authenticatedMenu.v1` |
+| [Course info strip](./CourseInfoStrip/README.md) | `courseInfoStrip` | the shell's header, `org.openedx.frontend.slot.header.masqueradeBar.v1` |
 | [Courseware search](./CoursewareSearch/README.md) | `coursewareSearch` | the shell's course bar, `org.openedx.frontend.slot.header.courseNavigationBar.extraContent.v1` |
 | [Discussions sidebar](./DiscussionsSidebar/README.md) | `discussionsSidebar` (exported as `discussionsSidebarWidgetId`) | Learning's [auxiliary sidebar](../slots/AuxiliarySidebarSlot/README.md) and [its trigger slot](../slots/AuxiliarySidebarTriggerSlot/README.md) |
 

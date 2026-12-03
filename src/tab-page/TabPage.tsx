@@ -4,7 +4,6 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import { Toast } from '@openedx/paragon';
 import { getErrorDetail } from '@src/data/http-error';
-import CourseInfoStripSlot from '@src/slots/CourseInfoStripSlot';
 import PageLoading from '../generic/PageLoading';
 import type { CourseHomeMeta } from '../course-home/data/api';
 import { useToast } from '../generic/ToastContext';
@@ -138,7 +137,6 @@ const TabPage = ({
     <>
       {shouldRenderContent && renderToast()}
       {shouldRenderContent && aboveContent}
-      {shouldRenderContent && <CourseInfoStripSlot courseId={courseId} />}
       {isLoading && renderLoading()}
       {shouldRenderContent && renderLoadedTabPage()}
       {isError && renderError()}

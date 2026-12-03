@@ -8,7 +8,7 @@
 
 ## Description
 
-This slot renders a strip above the content of every course page, with information about the current course. For example, it can be used to tell the learner that their trial access to the course ends soon, or that they are viewing an archived run of the course.
+This slot renders a strip between the header and the course tabs of every course page, with information about the current course. For example, it can be used to tell the learner that their trial access to the course ends soon, or that they are viewing an archived run of the course. Learning's [Course Info Strip widget](../../widgets/CourseInfoStrip/README.md) places it in the shell's header.
 
 By default, it lists the pathways that include the current course and in which the learner is enrolled. When the pathways do not fit in the strip, the remaining ones are shown in a "+N" popover. The default strip is not rendered when the course is not included in any of the learner's pathways.
 

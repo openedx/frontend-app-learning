@@ -16,6 +16,8 @@ For the operations Learning applies to other apps' slots (the shell's header and
 
 ## All course pages
 
+This slot sits in the shell's header, inside Learning's [Course Info Strip widget](../widgets/CourseInfoStrip/README.md).
+
 | Slot | ID | Constant |
 |---|---|---|
 | [Course Info Strip](./CourseInfoStripSlot/README.md) | `courseInfoStrip` | `courseInfoStripSlotId` |
