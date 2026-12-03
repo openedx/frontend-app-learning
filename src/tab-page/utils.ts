@@ -40,9 +40,15 @@ export const deriveView = <TMetadata>(
   if (metadataQuery.isError) {
     return { ...view, isError: true, errorDetails: getErrorDetails([metadataQuery]) };
   }
-  if (metadataQuery.isPending) { return { ...view, isPending: true }; }
-  if (tabDataQueries.some((query) => query.isPending)) { return { ...view, isPending: true }; }
-  if (!metadataQuery.data || !hasAccess(metadataQuery.data)) { return { ...view, isDenied: true }; }
+  if (metadataQuery.isPending) {
+    return { ...view, isPending: true };
+  }
+  if (tabDataQueries.some((query) => query.isPending)) {
+    return { ...view, isPending: true };
+  }
+  if (!metadataQuery.data || !hasAccess(metadataQuery.data)) {
+    return { ...view, isDenied: true };
+  }
   const failedQueries = tabDataQueries.filter((query) => query.isError);
   if (failedQueries.length > 0) {
     return { ...view, isError: true, errorDetails: getErrorDetails(failedQueries) };
