@@ -4,16 +4,14 @@ import { screen } from '@testing-library/react';
 import { render } from '@src/tests/render';
 import { TabPage } from './index';
 import { useToast } from '../generic/ToastContext';
-import { CourseInfoStripSlot } from '../plugin-slots/CourseInfoStripSlot';
+import CourseInfoStripSlot from '@src/slots/CourseInfoStripSlot';
 
 // We should not test `LoadedTabPage` page here, as `TabPage` is used only for passing `passthroughProps`.
 jest.mock('./LoadedTabPage', () => function LoadedTabPage() {
   return <div data-testid="LoadedTabPage" />;
 });
 
-jest.mock('../plugin-slots/CourseInfoStripSlot', () => ({
-  CourseInfoStripSlot: jest.fn(() => <div data-testid="CourseInfoStripSlot" />),
-}));
+jest.mock('@src/slots/CourseInfoStripSlot', () => jest.fn(() => <div data-testid="CourseInfoStripSlot" />));
 
 jest.mock('../generic/ToastContext', () => ({
   ...jest.requireActual('../generic/ToastContext'),
