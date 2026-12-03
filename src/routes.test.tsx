@@ -17,6 +17,13 @@ describe('routes', () => {
     expect(await screen.findByText('status=404')).toBeInTheDocument();
   });
 
+  describe('pathway', () => {
+    it('throws a 404 response at pathway/:pathwayId, which has no page of its own', async () => {
+      renderRoutes([{ errorElement: <RouteStatus />, children: routes }], '/learning/pathway/pathway-1');
+      expect(await screen.findByText('status=404')).toBeInTheDocument();
+    });
+  });
+
   describe('courseware', () => {
     it('throws a 404 response at preview/course/:courseId, which the shell renders as not found', async () => {
       renderRoutes([{ errorElement: <RouteStatus />, children: routes }], `/learning/preview/course/${courseId}`);
