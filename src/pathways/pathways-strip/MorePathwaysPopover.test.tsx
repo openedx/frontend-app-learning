@@ -38,9 +38,9 @@ describe('MorePathwaysPopover', () => {
     renderComponent();
     await user.click(screen.getByRole('button', { name: 'Show 2 more pathways' }));
     expect(screen.getByRole('link', { name: 'Data Engineering Fundamentals' }))
-      .toHaveAttribute('href', `/pathway/${dataEngineering.pathway.id}/outline`);
+      .toHaveAttribute('href', `/learning/pathway/${dataEngineering.pathway.id}/outline`);
     expect(screen.getByRole('link', { name: 'Introduction to Machine Learning' }))
-      .toHaveAttribute('href', `/pathway/${machineLearning.pathway.id}/outline`);
+      .toHaveAttribute('href', `/learning/pathway/${machineLearning.pathway.id}/outline`);
   });
 
   it('closes the pathways list on Escape', async () => {

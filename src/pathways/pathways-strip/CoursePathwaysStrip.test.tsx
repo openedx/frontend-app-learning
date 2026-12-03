@@ -94,7 +94,7 @@ describe('CoursePathwaysStrip', () => {
   it('links every visible pathway to its outline', () => {
     const { container } = renderComponent();
     expect(getVisibleLabels(container).map((label) => label.getAttribute('href'))).toEqual(
-      pathways.map((pathway) => `/pathway/${pathway.pathway.id}/outline`),
+      pathways.map((pathway) => `/learning/pathway/${pathway.pathway.id}/outline`),
     );
   });
 

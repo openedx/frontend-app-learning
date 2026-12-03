@@ -1,11 +1,11 @@
 import { FormattedMessage } from '@openedx/frontend-base';
 import { Container } from '@openedx/paragon';
-import { generatePath, Link } from 'react-router-dom';
-
-import { DECODE_ROUTES } from '@src/constants';
+import { Link } from 'react-router-dom';
 
 import { useCoursePathways } from '../data/apiHooks';
 import type { PathwayData } from '../data/types';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import { MorePathwaysPopover } from './MorePathwaysPopover';
 import { useVisiblePathways } from './hooks';
 import messages from './messages';
@@ -21,7 +21,7 @@ export interface CoursePathwaysStripProps {
 
 const PathwayLabel = ({ pathway, isMeasure = false }: PathwayLabelProps) => (
   <Link
-    to={generatePath(DECODE_ROUTES.PATHWAY_OUTLINE, { pathwayId: pathway.pathway.id })}
+    to={getPathwayTabUrl(pathway.pathway.id, PATHWAY_TAB_SLUGS.OUTLINE)}
     className="course-pathways-strip-label text-white"
     tabIndex={isMeasure ? -1 : undefined}
   >

@@ -1,17 +1,16 @@
 import { useMemo } from 'react';
-import { generatePath } from 'react-router-dom';
 import { useIntl } from '@openedx/frontend-base';
 
-import { DECODE_ROUTES } from '@src/constants';
+import { getPathwayTabUrl } from '../urls';
 import { PATHWAY_TAB_SLUGS } from './constants';
 import type { PathwayTabMetadata } from './types';
 import messages from './messages';
 
 const PATHWAY_TABS = [
   // TODO: The Outline Tab title must be the category label
-  { tabId: PATHWAY_TAB_SLUGS.OUTLINE, route: DECODE_ROUTES.PATHWAY_OUTLINE, message: messages.home },
-  { tabId: PATHWAY_TAB_SLUGS.PROGRESS, route: DECODE_ROUTES.PATHWAY_PROGRESS, message: messages.progress },
-  { tabId: PATHWAY_TAB_SLUGS.ACHIEVEMENTS, route: DECODE_ROUTES.PATHWAY_ACHIEVEMENTS, message: messages.achievements },
+  { tabId: PATHWAY_TAB_SLUGS.OUTLINE, message: messages.home },
+  { tabId: PATHWAY_TAB_SLUGS.PROGRESS, message: messages.progress },
+  { tabId: PATHWAY_TAB_SLUGS.ACHIEVEMENTS, message: messages.achievements },
 ];
 
 export const usePathwayTabs = (pathwayId?: string): PathwayTabMetadata[] => {
@@ -20,10 +19,10 @@ export const usePathwayTabs = (pathwayId?: string): PathwayTabMetadata[] => {
     if (!pathwayId) {
       return [];
     }
-    return PATHWAY_TABS.map(({ tabId, route, message }) => ({
+    return PATHWAY_TABS.map(({ tabId, message }) => ({
       tabId,
       title: intl.formatMessage(message),
-      url: generatePath(route, { pathwayId }),
+      url: getPathwayTabUrl(pathwayId, tabId),
     }));
   }, [intl, pathwayId]);
 };

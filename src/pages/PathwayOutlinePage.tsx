@@ -1,9 +1,10 @@
 import { useParams } from 'react-router-dom';
-import { usePathway } from './data/apiHooks';
-import { TabPage } from './tab-page/TabPage';
-import { PATHWAY_TAB_SLUGS } from './pathway-tabs/constants';
 
-export const PathwayOutline = () => {
+import { usePathway } from '@src/pathways/data/apiHooks';
+import { PATHWAY_TAB_SLUGS } from '@src/pathways/pathway-tabs/constants';
+import { TabPage } from '@src/pathways/tab-page/TabPage';
+
+const PathwayOutlinePage = () => {
   const { pathwayId } = useParams();
 
   const metadataQuery = usePathway(pathwayId);
@@ -18,3 +19,5 @@ export const PathwayOutline = () => {
     </TabPage>
   );
 };
+
+export default PathwayOutlinePage;

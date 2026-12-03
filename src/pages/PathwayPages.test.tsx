@@ -1,17 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-import { usePathway } from './data/apiHooks';
-import { TabPage } from './tab-page/TabPage';
-import { PathwayAchievements } from './PathwayAchievements';
-import { PathwayOutline } from './PathwayOutline';
-import { PathwayProgress } from './PathwayProgress';
+import { usePathway } from '@src/pathways/data/apiHooks';
+import { TabPage } from '@src/pathways/tab-page/TabPage';
+import PathwayAchievementsPage from './PathwayAchievementsPage';
+import PathwayOutlinePage from './PathwayOutlinePage';
+import PathwayProgressPage from './PathwayProgressPage';
 
-jest.mock('./data/apiHooks', () => ({
+jest.mock('@src/pathways/data/apiHooks', () => ({
   usePathway: jest.fn(),
 }));
 
-jest.mock('./tab-page/TabPage', () => ({
+jest.mock('@src/pathways/tab-page/TabPage', () => ({
   TabPage: jest.fn(({ children }) => <div>{children}</div>),
 }));
 
@@ -19,9 +19,9 @@ const metadataQuery = { data: undefined };
 
 // The pathway pages render their content inside the pathway TabPage
 describe.each([
-  { Page: PathwayOutline, activeTabSlug: 'outline', content: 'Outline' },
-  { Page: PathwayProgress, activeTabSlug: 'progress', content: 'Progress' },
-  { Page: PathwayAchievements, activeTabSlug: 'achievements', content: 'Achievements' },
+  { Page: PathwayOutlinePage, activeTabSlug: 'outline', content: 'Outline' },
+  { Page: PathwayProgressPage, activeTabSlug: 'progress', content: 'Progress' },
+  { Page: PathwayAchievementsPage, activeTabSlug: 'achievements', content: 'Achievements' },
 ])('$Page.name', ({ Page, activeTabSlug, content }) => {
   beforeEach(() => {
     jest.clearAllMocks();
