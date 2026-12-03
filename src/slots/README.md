@@ -105,3 +105,9 @@ All three are documented in one [README](./CourseExitSlots/README.md).
 | [Course Exit View Courses](./CourseExitSlots/README.md#course-exit-view-courses-slot) | `courseExitViewCourses` | `courseExitViewCoursesSlotId` |
 | [Course Recommendations](./CourseExitSlots/README.md#course-recommendations-slot) | `courseRecommendations` | `courseRecommendationsSlotId` |
 | [Course Exit Dashboard Footnote Link](./CourseExitSlots/README.md#course-exit-dashboard-footnote-link-slot) | `courseExitDashboardFootnoteLink` | `courseExitDashboardFootnoteLinkSlotId` |
+
+## Pathway pages
+
+| Slot | ID | Constant |
+|---|---|---|
+| [Pathway Tab Links](./PathwayTabLinksSlot/README.md) | `pathwayTabLinks` | `pathwayTabLinksSlotId` |

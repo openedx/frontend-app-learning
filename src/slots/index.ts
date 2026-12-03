@@ -53,6 +53,7 @@ export { learnerToolsSlotId, type LearnerToolsSlotProps } from './LearnerToolsSl
 export { liveTabSlotId, type LiveTabSlotProps } from './LiveTabSlot';
 export { nextUnitTopNavTriggerSlotId, type NextUnitTopNavTriggerSlotProps } from './NextUnitTopNavTriggerSlot';
 export { outlineTabSlotId, type OutlineTabSlotProps } from './OutlineTabSlot';
+export { pathwayTabLinksSlotId, type PathwayTabLinksSlotProps } from './PathwayTabLinksSlot';
 export {
   progressCertificateStatusSlotId,
   type ProgressCertificateStatusSlotProps,
