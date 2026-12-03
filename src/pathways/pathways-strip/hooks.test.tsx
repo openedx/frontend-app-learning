@@ -20,10 +20,6 @@ const mockLayoutProperty = (property: 'clientWidth' | 'offsetWidth' | 'offsetLef
   })
 );
 
-// setupTest.js already replaces getComputedStyle with a mock
-const mockedGetComputedStyle = jest.mocked(window.getComputedStyle);
-const originalGetComputedStyle = mockedGetComputedStyle.getMockImplementation();
-
 let resizeCallback: () => void;
 const disconnect = jest.fn();
 
@@ -90,7 +86,6 @@ describe('useVisiblePathways', () => {
   afterEach(() => {
     globalThis.ResizeObserver = originalResizeObserver;
     jest.restoreAllMocks();
-    mockedGetComputedStyle.mockImplementation(originalGetComputedStyle);
   });
 
   it('shows every pathway when all the labels fit', () => {
@@ -130,7 +125,7 @@ describe('useVisiblePathways', () => {
 
   it('measures the labels from the right edge in RTL', () => {
     // jsdom does not compute the direction
-    mockedGetComputedStyle.mockReturnValue({ direction: 'rtl' } as CSSStyleDeclaration);
+    jest.spyOn(window, 'getComputedStyle').mockReturnValue({ direction: 'rtl' } as CSSStyleDeclaration);
     // The same row as [0, 720, 840] in LTR, mirrored: labels 700, 100 and 100 wide in a 940 wide row
     renderComponent({
       containerWidth: 800,
