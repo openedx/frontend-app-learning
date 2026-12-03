@@ -22,7 +22,9 @@ export const getPathway = async (_pathwayId: string): Promise<PathwayData> => {
 // TODO The backend is missing.
 // This endpoint should receive a pathway ID and return the learner's progress in that pathway,
 // with the grade of each of its items.
-// The response must be mapped here to the `PathwayProgressData` shape.
+// The response must be mapped here to the `PathwayProgressData` shape. The `detailsUrl` of each grade must come
+// complete from the backend (absolute, or with the path the destination app is mounted at): an item is not always a
+// course, so the UI cannot build it.
 // Until then, every request fails.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const getPathwayProgress = async (_pathwayId: string): Promise<PathwayProgressData> => {
