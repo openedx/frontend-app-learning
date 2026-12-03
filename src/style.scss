@@ -12,6 +12,9 @@
 @use "./courseware/course/course-exit/CourseRecommendations";
 @use "./courseware/course/sidebar/common/SidebarBase";
 @use "./courseware/course/sidebar/sidebars/course-outline/CourseOutlineTray";
+@use "./pathways/pathway-progress/pathway-completion/PathwayProgressDonut";
+@use "./pathways/pathway-progress/progress-ring/PathwayProgressRing";
+@use "./pathways/pathways-strip/CoursePathwaysStrip";
 @use "./product-tours/newUserCourseHomeTour/NewUserCourseHomeTourModal";
 @use "./shared/streak-celebration/StreakCelebrationModal";
 @use "./widgets/DiscussionsSidebar/Discussions";
