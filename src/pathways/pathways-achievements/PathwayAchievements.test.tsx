@@ -27,11 +27,22 @@ describe('PathwayAchievements', () => {
       expect(screen.getByText(achievement.displayName)).toBeInTheDocument();
       expect(CertificateCard).toHaveBeenCalledWith({ ...achievement, categoryLabel: 'Tutorial' }, expect.anything());
     });
+    expect(screen.queryByText('No achievements earned yet.')).not.toBeInTheDocument();
   });
 
-  it('renders no card without achievements', () => {
+  it.each([
+    ['with achievements', dataEngineeringAchievements],
+    ['without achievements', []],
+  ])('shows the tab heading %s', (_, achievements) => {
+    renderComponent(achievements);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Your achievements' })).toBeInTheDocument();
+  });
+
+  it('tells the learner they have no achievements yet, instead of the cards, without achievements', () => {
     renderComponent([]);
 
+    expect(screen.getByText('No achievements earned yet.')).toBeInTheDocument();
     expect(CertificateCard).not.toHaveBeenCalled();
   });
 });

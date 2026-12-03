@@ -30,6 +30,14 @@ describe('PathwayAchievementsPage', () => {
     expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
   });
 
+  it('tells the learner they have no achievements yet when the pathway has none', async () => {
+    mockGetPathwayAchievements.mockResolvedValue([]);
+    renderRoutes(routes, path);
+
+    expect(await screen.findByText('No achievements earned yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'View certificate' })).not.toBeInTheDocument();
+  });
+
   it('shows an error instead of the achievements when they cannot be loaded', async () => {
     mockGetPathwayAchievements.mockRejectedValue(new Error('network error'));
     renderRoutes(routes, path);
