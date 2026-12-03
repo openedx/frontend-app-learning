@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { IntlProvider } from '@edx/frontend-platform/i18n';
+import { IntlProvider } from '@openedx/frontend-base';
 import { MemoryRouter } from 'react-router-dom';
 import type { UseQueryResult } from '@tanstack/react-query';
 
@@ -9,9 +9,6 @@ import type { PathwayData } from '../data/types';
 import { TabPage } from './TabPage';
 
 jest.mock('@src/plugin-slots/HeaderSlot', () => jest.fn(() => <div>HeaderSlot</div>));
-jest.mock('@edx/frontend-component-footer', () => ({
-  FooterSlot: () => <div>FooterSlot</div>,
-}));
 
 const buildQuery = (query: Partial<UseQueryResult<PathwayData>>) => ({
   isPending: false,
@@ -59,6 +56,5 @@ describe('Pathway TabPage', () => {
     expect(navigation).toContainElement(screen.getByRole('link', { name: 'Outline' }));
     expect(screen.getByRole('link', { name: 'Progress' })).toHaveClass('active');
     expect(screen.getByText('Tab content')).toBeInTheDocument();
-    expect(screen.getByText('FooterSlot')).toBeInTheDocument();
   });
 });

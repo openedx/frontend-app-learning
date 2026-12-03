@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { generatePath } from 'react-router-dom';
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
 
 import { DECODE_ROUTES } from '@src/constants';
 import { PATHWAY_TAB_SLUGS } from './constants';
@@ -17,7 +17,9 @@ const PATHWAY_TABS = [
 export const usePathwayTabs = (pathwayId?: string): PathwayTabMetadata[] => {
   const intl = useIntl();
   return useMemo(() => {
-    if (!pathwayId) { return []; }
+    if (!pathwayId) {
+      return [];
+    }
     return PATHWAY_TABS.map(({ tabId, route, message }) => ({
       tabId,
       title: intl.formatMessage(message),

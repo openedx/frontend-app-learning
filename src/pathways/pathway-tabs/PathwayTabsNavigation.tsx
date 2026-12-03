@@ -1,4 +1,4 @@
-import { useIntl } from '@edx/frontend-platform/i18n';
+import { useIntl } from '@openedx/frontend-base';
 
 import Tabs from '@src/generic/tabs/Tabs';
 import { PathwayTabLinksSlot } from '@src/plugin-slots/PathwayTabLinksSlot';

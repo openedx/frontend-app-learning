@@ -1,9 +1,7 @@
 import { type ReactNode } from 'react';
 import { Helmet } from 'react-helmet';
 
-import { useIntl } from '@edx/frontend-platform/i18n';
-import { FooterSlot } from '@edx/frontend-component-footer';
-import { getConfig } from '@edx/frontend-platform';
+import { getSiteConfig, useIntl } from '@openedx/frontend-base';
 
 import { deriveView, type TabStatus } from '@src/tab-page/utils';
 import PageLoading from '@src/generic/PageLoading';
@@ -67,7 +65,7 @@ export const TabPage = ({
   const renderLoadedTabPage = () => (
     <>
       <Helmet>
-        <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getConfig().SITE_NAME}`}</title>
+        <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getSiteConfig().siteName}`}</title>
       </Helmet>
       <main className="d-flex flex-column flex-grow-1">
         <PathwayTabsNavigation tabs={tabs} activeTabSlug={activeTabSlug} />
@@ -87,7 +85,6 @@ export const TabPage = ({
       {isPending && renderLoading()}
       {shouldRenderContent && renderLoadedTabPage()}
       {isError && renderError()}
-      <FooterSlot />
     </>
   );
 };
