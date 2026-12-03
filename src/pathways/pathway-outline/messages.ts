@@ -1,5 +1,5 @@
 import { defineMessages } from '@openedx/frontend-base';
-import { PathwayItemType } from 'pathways/data/types';
+import { PathwayItemType } from '@src/pathways/data/types';
 
 export const messages = defineMessages({
   itemEnds: {

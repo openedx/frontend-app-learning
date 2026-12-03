@@ -1,17 +1,17 @@
-import { generatePath, Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   Alert,
   Button,
   Col, Icon, Row, Stack,
 } from '@openedx/paragon';
 
-import { DECODE_ROUTES } from '@src/constants';
 import { CheckCircle, Shuffle } from '@openedx/paragon/icons';
 import { FormattedMessage } from '@openedx/frontend-base';
 import { useMarkPathwayAchievementsSeen, usePathway, usePathwayItems } from '../data/apiHooks';
 import { ItemBadge } from '../item-badge/ItemBadge';
 import { TabPage } from '../tab-page/TabPage';
 import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import { messages } from './messages';
 import { ItemCard } from './ItemCard';
 import { PathwayOverview } from './PathwayOverview';
@@ -27,7 +27,7 @@ const AchievementsAlert = ({ pathwayId }: { pathwayId: string }) => {
         <Button
           key="view-achievements"
           as={Link}
-          to={generatePath(DECODE_ROUTES.PATHWAY_ACHIEVEMENTS, { pathwayId })}
+          to={getPathwayTabUrl(pathwayId, PATHWAY_TAB_SLUGS.ACHIEVEMENTS)}
           onClick={() => markAchievementsSeen(pathwayId)}
         >
           <FormattedMessage {...messages.achievementsAlertBtn} />

@@ -69,7 +69,7 @@ describe('CourseOutline', () => {
     const [first] = dataPipelinesOutline[0].subsections;
     expect(screen.getByRole('link', { name: /^Core Concepts\s*, Completed$/ })).toHaveAttribute(
       'href',
-      `/course/${courseId}/${first.id}`,
+      `/learning/course/${courseId}/${first.id}`,
     );
     expect(screen.getByRole('link', { name: /^Real-World Context\s*, Incomplete$/ })).toBeInTheDocument();
   });

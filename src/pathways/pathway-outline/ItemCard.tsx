@@ -2,7 +2,7 @@ import { FormattedMessage, useIntl } from '@openedx/frontend-base';
 import {
   ActionRow, Button, Card, Icon, IconButton, Stack, useToggle,
 } from '@openedx/paragon';
-import { PathwayItemData, StartedStatuses } from 'pathways/data/types';
+import { PathwayItemData, StartedStatuses } from '@src/pathways/data/types';
 import {
   Award, Flag, LaptopWindows, Minus, Plus,
 } from '@openedx/paragon/icons';

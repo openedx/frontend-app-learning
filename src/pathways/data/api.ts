@@ -17,7 +17,9 @@ export const getPathwaysByCourse = async (_courseIds: string[]): Promise<Pathway
 // TODO The backend is missing.
 // This endpoint should receive a pathway ID and return that pathway, with the learner's
 // progress in it. A missing pathway or a learner without access must make the request fail.
-// The response must be mapped here to the `PathwayData` shape.
+// The response must be mapped here to the `PathwayData` shape. Its `detailsUrl` and `resumeUrl` must come complete
+// from the backend (absolute, or with the path the destination app is mounted at): they lead to other apps, or to
+// items that are not always courses, so the UI cannot build them.
 // Until then, every request fails.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const getPathway = async (_pathwayId: string): Promise<PathwayData> => {
