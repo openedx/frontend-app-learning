@@ -116,6 +116,12 @@ describe('course access redirects', () => {
     });
   });
 
+  describe('embargo', () => {
+    it("goes to the LMS's generic embargo page", async () => {
+      await expectDocumentLoad('embargo', `${lmsBaseUrl}/embargo/blocked-message/courseware/default/`);
+    });
+  });
+
   describe('home', () => {
     it.each([
       ['an unencoded', courseId],
