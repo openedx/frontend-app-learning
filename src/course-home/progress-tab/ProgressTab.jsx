@@ -45,7 +45,7 @@ const ProgressTabContent = () => {
             enableProgressGraph={!disableProgressGraph}
             targetUserId={targetUserId}
           />
-          <ProgressTabCertificateStatusMainBodySlot courseId={courseId} />
+          <ProgressTabCertificateStatusMainBodySlot courseId={courseId} targetUserId={targetUserId} />
           <ProgressTabCourseGradeSlot courseId={courseId} />
           <ProgressTabGradeBreakdownSlot courseId={courseId} />
         </div>

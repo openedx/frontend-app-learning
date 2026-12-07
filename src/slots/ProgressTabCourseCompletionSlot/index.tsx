@@ -7,7 +7,10 @@ export const progressTabCourseCompletionSlotId = 'org.openedx.frontend.slot.lear
 export interface ProgressTabCourseCompletionSlotProps {
   courseId: string;
   enableProgressGraph: boolean;
-  /** Another learner's ID, for staff to see that learner's progress. */
+  /**
+   * The user ID from the `progress/:targetUserId` route, which course staff use to view one learner's progress.
+   * Undefined on the `progress` route.
+   */
   targetUserId?: string;
 }
 

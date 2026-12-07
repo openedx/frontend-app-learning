@@ -7,7 +7,10 @@ export const progressTabCertificateStatusSidePanelSlotId = 'org.openedx.frontend
 
 export interface ProgressTabCertificateStatusSidePanelSlotProps {
   courseId: string;
-  /** Another learner's ID, for staff to see that learner's progress. */
+  /**
+   * The user ID from the `progress/:targetUserId` route, which course staff use to view one learner's progress.
+   * Undefined on the `progress` route.
+   */
   targetUserId?: string;
 }
 
