@@ -13,6 +13,8 @@ import MockAdapter from 'axios-mock-adapter';
 import { appId } from '@src/constants';
 import { coursewareMetadataQuery } from '@src/courseware/data/apiHooks';
 import routes from '@src/routes';
+import { progressTabCertificateStatusSidePanelSlotId } from '@src/slots/ProgressTabCertificateStatusSidePanelSlot';
+import { progressTabCourseCompletionSlotId } from '@src/slots/ProgressTabCourseCompletionSlot';
 import { progressTabCourseGradeSlotId } from '@src/slots/ProgressTabCourseGradeSlot';
 import { authenticatedUser } from '@src/tests/authenticatedUser';
 import { mockLocation, preventNavigation } from '@src/tests/location';
@@ -1576,6 +1578,40 @@ describe('Progress Tab', () => {
 
       expect(screen.getByText('Grade summary')).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Grades' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('slots that receive the viewed learner', () => {
+    beforeAll(() => {
+      global.innerWidth = breakpoints.large.minWidth;
+    });
+
+    it.each([
+      ['the learner', progressPath, undefined],
+      ['another learner', `${progressPath}/10`, '10'],
+    ])('passes the learner ID to the course completion and certificate status side panel widgets, for %s', async (_name, path, targetUserId) => {
+      const Completion = jest.fn(() => <p>Custom completion</p>);
+      const Certificate = jest.fn(() => <p>Custom certificate</p>);
+      addSlotOperations([
+        {
+          slotId: progressTabCourseCompletionSlotId,
+          id: 'org.example.completion',
+          op: WidgetOperationTypes.REPLACE,
+          relatedId: 'defaultContent',
+          component: Completion,
+        },
+        {
+          slotId: progressTabCertificateStatusSidePanelSlotId,
+          id: 'org.example.certificate',
+          op: WidgetOperationTypes.REPLACE,
+          relatedId: 'defaultContent',
+          component: Certificate,
+        },
+      ]);
+      await fetchAndRender(path);
+
+      expect(Completion.mock.lastCall[0]).toEqual({ courseId, enableProgressGraph: true, targetUserId });
+      expect(Certificate.mock.lastCall[0]).toEqual({ courseId, targetUserId });
     });
   });
 

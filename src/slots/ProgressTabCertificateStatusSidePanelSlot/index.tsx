@@ -7,13 +7,15 @@ export const progressTabCertificateStatusSidePanelSlotId = 'org.openedx.frontend
 
 export interface ProgressTabCertificateStatusSidePanelSlotProps {
   courseId: string;
+  /** Another learner's ID, for staff to see that learner's progress. */
+  targetUserId?: string;
 }
 
-const ProgressTabCertificateStatusSidePanelSlot = ({ courseId }: ProgressTabCertificateStatusSidePanelSlotProps) => {
+const ProgressTabCertificateStatusSidePanelSlot = ({ courseId, targetUserId }: ProgressTabCertificateStatusSidePanelSlotProps) => {
   const windowWidth = useWindowSize().width;
   const wideScreen = (windowWidth ?? 0) >= (breakpoints.large.minWidth ?? 0);
   return (
-    <Slot id={progressTabCertificateStatusSidePanelSlotId} courseId={courseId}>
+    <Slot id={progressTabCertificateStatusSidePanelSlotId} courseId={courseId} targetUserId={targetUserId}>
       {windowWidth && wideScreen && <CertificateStatus />}
     </Slot>
   );

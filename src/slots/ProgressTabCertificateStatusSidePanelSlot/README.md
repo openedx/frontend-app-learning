@@ -5,6 +5,7 @@
 ### Slot Props
 
 * `courseId: string` - the ID of the current course.
+* `targetUserId?: string` - the ID of the learner whose progress is shown, on the `progress/:targetUserId` route (staff only). Absent on the learner's own progress page.
 
 ## Description
 
