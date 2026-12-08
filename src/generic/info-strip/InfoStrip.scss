@@ -1,17 +1,17 @@
-.course-pathways-strip {
-  .course-pathways-strip-container {
+.info-strip {
+  .info-strip-container {
     position: relative;
     flex: 1;
     min-width: 0;
     overflow: hidden;
   }
 
-  .course-pathways-strip-label {
+  .info-strip-label {
     flex-shrink: 0;
     white-space: nowrap;
 
     // Labels are separated by a vertical line
-    & + .course-pathways-strip-label {
+    & + .info-strip-label {
       margin-inline-start: 0.75rem;
       padding-inline-start: 0.75rem;
       border-inline-start: 1px solid var(--pgn-color-light-700);
@@ -19,7 +19,7 @@
   }
 
   // "+N" trigger, right after the last visible label and separated from it by a vertical line
-  .course-pathways-strip-trigger {
+  .info-strip-trigger {
     flex-shrink: 0;
     margin-inline-start: 0.75rem;
     padding-top: 0;
@@ -43,7 +43,7 @@
   }
 
   // Hidden copy of every label, only used to measure their natural width
-  .course-pathways-strip-measure {
+  .info-strip-measure {
     position: absolute;
     top: 0;
     left: 0;

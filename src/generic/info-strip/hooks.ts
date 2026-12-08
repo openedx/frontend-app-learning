@@ -1,35 +1,35 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import type { PathwayData } from '../data/types';
+import type { InfoStripItem } from './types';
 
 // Width kept free after the last visible label for the "+N" popover trigger, including its
 // 0.75rem (12px) start margin
 const COUNTER_RESERVED_WIDTH = 86;
 
 /**
- * Splits the course pathways into the ones that fit in the strip and the ones that go to the
- * "+N" popover. Only the labels that fit entirely are shown, so a label that would be cut goes to
+ * Splits the items into the ones that fit in the strip and the ones that go to the "+N"
+ * popover. Only the labels that fit entirely are shown, so a label that would be cut goes to
  * the popover, even if it is the first one. The split is recalculated whenever the strip resizes.
  */
-export const useVisiblePathways = (pathways: PathwayData[]) => {
+export const useVisibleItems = (items: InfoStripItem[]) => {
   // Goes on the element whose width is available for the labels and the trigger
   const containerRef = useRef<HTMLDivElement>(null);
   // Goes on a hidden row that renders every label at its natural width
   const measureRef = useRef<HTMLDivElement>(null);
-  const [visibleCount, setVisibleCount] = useState(pathways.length);
+  const [visibleCount, setVisibleCount] = useState(items.length);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
     const measure = measureRef.current;
     if (!container || !measure || typeof ResizeObserver === 'undefined') {
-      setVisibleCount(pathways.length);
+      setVisibleCount(items.length);
       return undefined;
     }
 
     const calculate = () => {
       const available = container.clientWidth;
       if (measure.offsetWidth <= available) {
-        setVisibleCount(pathways.length);
+        setVisibleCount(items.length);
         return;
       }
       // A label is visible if it ends before the space kept for the "+N" trigger
@@ -49,12 +49,12 @@ export const useVisiblePathways = (pathways: PathwayData[]) => {
     // The labels change width without resizing the container, e.g. when the web font loads
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [pathways]);
+  }, [items]);
 
   return {
     containerRef,
     measureRef,
-    visiblePathways: pathways.slice(0, visibleCount),
-    hiddenPathways: pathways.slice(visibleCount),
+    visibleItems: items.slice(0, visibleCount),
+    hiddenItems: items.slice(visibleCount),
   };
 };

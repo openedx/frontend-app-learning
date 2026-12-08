@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { useIntl } from '@openedx/frontend-base';
 import {
   Badge, Button, ModalPopup, useToggle,
 } from '@openedx/paragon';
 import { ArrowDropDown } from '@openedx/paragon/icons';
 
-import type { PathwayData } from '../data/types';
-import messages from './messages';
+import type { InfoStripItem } from './types';
 
-export const MorePathwaysPopover = ({ pathways }: { pathways: PathwayData[] }) => {
-  const { formatMessage } = useIntl();
+export interface MoreItemsPopoverProps {
+  items: InfoStripItem[];
+  // Accessible label of the trigger
+  label: string;
+}
+
+export const MoreItemsPopover = ({ items, label }: MoreItemsPopoverProps) => {
   const [isOpen, open, close] = useToggle(false);
   const [target, setTarget] = useState<HTMLButtonElement | null>(null);
 
@@ -20,11 +23,11 @@ export const MorePathwaysPopover = ({ pathways }: { pathways: PathwayData[] }) =
         variant="inverse-tertiary"
         size="sm"
         iconAfter={ArrowDropDown}
-        className="course-pathways-strip-trigger pl-2"
-        aria-label={formatMessage(messages.morePathways, { count: pathways.length })}
+        className="info-strip-trigger pl-2"
+        aria-label={label}
         onClick={open}
       >
-        <Badge pill variant="light">{pathways.length}</Badge>
+        <Badge pill variant="light">{items.length}</Badge>
       </Button>
       <ModalPopup
         positionRef={target}
@@ -35,9 +38,8 @@ export const MorePathwaysPopover = ({ pathways }: { pathways: PathwayData[] }) =
       >
         <div className="bg-white px-4 py-3 rounded shadow small">
           <ul className="mb-0 pl-3">
-            {pathways.map((pathway) => (
-              // TODO Link to the pathway outline once its URL is known
-              <li key={pathway.pathway.id}>{pathway.pathway.content.displayName}</li>
+            {items.map((item) => (
+              <li key={item.id}>{item.label}</li>
             ))}
           </ul>
         </div>

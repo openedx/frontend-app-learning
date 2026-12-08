@@ -1,17 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 
-import type { PathwayData } from '../data/types';
-import { useVisiblePathways } from './hooks';
+import { useVisibleItems } from './hooks';
+import type { InfoStripItem } from './types';
 
-const buildPathway = (id: string): PathwayData => ({
-  pathway: {
-    id,
-    content: { displayName: `Pathway ${id}` },
-    itemCount: 3,
-  },
-});
+const buildItem = (id: string): InfoStripItem => ({ id, label: `Item ${id}` });
 
-const pathways = ['1', '2', '3'].map(buildPathway);
+const items = ['1', '2', '3'].map(buildItem);
 
 // jsdom has no layout, so the sizes the hook reads are taken from data attributes
 const mockLayoutProperty = (property: 'clientWidth' | 'offsetWidth' | 'offsetLeft') => (
@@ -36,7 +30,7 @@ class MockResizeObserver {
 }
 
 interface HarnessProps {
-  items?: PathwayData[];
+  items?: InfoStripItem[];
   containerWidth: number;
   labelOffsets: number[];
   labelWidths?: number[];
@@ -44,11 +38,11 @@ interface HarnessProps {
 }
 
 const Harness = ({
-  items = pathways, containerWidth, labelOffsets, labelWidths = [], labelsWidth,
+  items: harnessItems = items, containerWidth, labelOffsets, labelWidths = [], labelsWidth,
 }: HarnessProps) => {
   const {
-    containerRef, measureRef, visiblePathways, hiddenPathways,
-  } = useVisiblePathways(items);
+    containerRef, measureRef, visibleItems, hiddenItems,
+  } = useVisibleItems(harnessItems);
   return (
     <>
       <div ref={containerRef} data-testid="container" data-client-width={containerWidth} />
@@ -57,8 +51,8 @@ const Harness = ({
           <span key={offset} data-offset-left={offset} data-offset-width={labelWidths[index]} />
         ))}
       </div>
-      <div data-testid="visible">{visiblePathways.map(({ pathway }) => pathway.id).join(',')}</div>
-      <div data-testid="hidden">{hiddenPathways.map(({ pathway }) => pathway.id).join(',')}</div>
+      <div data-testid="visible">{visibleItems.map(({ id }) => id).join(',')}</div>
+      <div data-testid="hidden">{hiddenItems.map(({ id }) => id).join(',')}</div>
     </>
   );
 };
@@ -72,7 +66,7 @@ const overflowingRow = {
   labelWidths: [400, 500, 400],
 };
 
-describe('useVisiblePathways', () => {
+describe('useVisibleItems', () => {
   const originalResizeObserver = globalThis.ResizeObserver;
 
   beforeEach(() => {
@@ -88,19 +82,19 @@ describe('useVisiblePathways', () => {
     jest.restoreAllMocks();
   });
 
-  it('shows every pathway when all the labels fit', () => {
+  it('shows every item when all the labels fit', () => {
     renderComponent({ containerWidth: 1000, labelsWidth: 900, labelOffsets: [0, 300, 600] });
     expect(screen.getByTestId('visible')).toHaveTextContent('1,2,3');
     expect(screen.getByTestId('hidden')).toBeEmptyDOMElement();
   });
 
-  it('moves the labels that do not fit to the hidden pathways', () => {
+  it('moves the labels that do not fit to the hidden items', () => {
     renderComponent({ ...overflowingRow, containerWidth: 1000 });
     expect(screen.getByTestId('visible')).toHaveTextContent('1,2');
     expect(screen.getByTestId('hidden')).toHaveTextContent('3');
   });
 
-  it('moves a label that would be cut to the hidden pathways instead of truncating it', () => {
+  it('moves a label that would be cut to the hidden items instead of truncating it', () => {
     // The third label starts within the strip but ends after the space kept for the "+N" trigger
     renderComponent({
       containerWidth: 1000,
@@ -112,7 +106,7 @@ describe('useVisiblePathways', () => {
     expect(screen.getByTestId('hidden')).toHaveTextContent('3');
   });
 
-  it('moves every label to the hidden pathways when not even the first one fits', () => {
+  it('moves every label to the hidden items when not even the first one fits', () => {
     renderComponent({
       containerWidth: 500,
       labelsWidth: 1300,
@@ -167,7 +161,7 @@ describe('useVisiblePathways', () => {
     expect(screen.getByTestId('hidden')).toHaveTextContent('3');
   });
 
-  it('recalculates the split when the pathways change but not their count', () => {
+  it('recalculates the split when the items change but not their count', () => {
     const props = { containerWidth: 1000, labelsWidth: 900, labelOffsets: [0, 300, 600] };
     const { rerender } = renderComponent(props);
     expect(screen.getByTestId('visible')).toHaveTextContent('1,2,3');
@@ -177,7 +171,7 @@ describe('useVisiblePathways', () => {
       <Harness
         {...props}
         {...overflowingRow}
-        items={['4', '5', '6'].map(buildPathway)}
+        items={['4', '5', '6'].map(buildItem)}
       />,
     );
 
@@ -185,7 +179,7 @@ describe('useVisiblePathways', () => {
     expect(screen.getByTestId('hidden')).toHaveTextContent('6');
   });
 
-  it('shows every pathway when ResizeObserver is not available', () => {
+  it('shows every item when ResizeObserver is not available', () => {
     // @ts-expect-error ResizeObserver is removed to emulate an environment without it
     delete globalThis.ResizeObserver;
     renderComponent({ ...overflowingRow, containerWidth: 1000 });
