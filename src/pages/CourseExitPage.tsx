@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { CourseExit } from '@src/courseware/course/course-exit';
 import { CourseParamsProvider } from '@src/generic/course-params';
 import LearningWidgetProviders from '@src/generic/LearningWidgetProviders';
-import CourseTabPage from './CourseTabPage';
+import CoursePageWrapper from './CoursePageWrapper';
 
 /*
  * The course exit route's page. Not a tab, but it renders in the tab frame as the courseware does (with the
@@ -13,13 +13,13 @@ import CourseTabPage from './CourseTabPage';
 const CourseExitPage = () => {
   const { courseId } = useParams() as { courseId: string };
   return (
-    <CourseTabPage courseId={courseId} tabSlug="courseware">
+    <CoursePageWrapper courseId={courseId} tabSlug="courseware">
       <LearningWidgetProviders>
         <CourseParamsProvider courseId={courseId}>
           <CourseExit />
         </CourseParamsProvider>
       </LearningWidgetProviders>
-    </CourseTabPage>
+    </CoursePageWrapper>
   );
 };
 
