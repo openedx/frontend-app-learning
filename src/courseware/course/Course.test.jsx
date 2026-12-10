@@ -1,17 +1,22 @@
 import { Factory } from 'rosie';
 import {
-  getAuthenticatedUser, getSiteConfig, runPageRules, setAuthenticatedUser, WidgetOperationTypes,
+  getAuthenticatedHttpClient, getAuthenticatedUser, getSiteConfig, runPageRules, setAuthenticatedUser,
+  WidgetOperationTypes,
 } from '@openedx/frontend-base';
 import { breakpoints } from '@openedx/paragon';
+import { useQuery } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import routes from '@src/routes';
 import { courseBreadcrumbsSlotId } from '@src/slots/CourseBreadcrumbsSlot';
 import { learnerToolsSlotId } from '@src/slots/LearnerToolsSlot';
+import { addSidebarWidgets } from '@src/tests/auxiliarySidebar';
 import { loadUnit, mockCourseRequests, unitPath } from '@src/tests/courseware';
 import { renderRoutes } from '@src/tests/render';
 import { addSlotOperations } from '@src/tests/slots';
+import SidebarBase from './sidebar/common/SidebarBase';
+import SidebarTriggerBase from './sidebar/common/TriggerBase';
 import { testIDs } from './sequence/Unit/ContentIFrame';
 
 // The legacy app's celebration cases are in celebration/CelebrationModal.test.jsx.
@@ -265,6 +270,98 @@ describe('Course', () => {
       await screen.findByRole('navigation', { name: 'Course outline' });
 
       expect(screen.queryByTestId(/^sidebar-/)).not.toBeInTheDocument();
+    });
+
+    describe('with a sidebar widget whose availability check loads data of its own', () => {
+      const notesId = 'org.example.widget.notesSidebar.v1';
+      const notesPanel = () => screen.queryByTestId(`sidebar-${notesId}`);
+      const notesTrigger = () => screen.findByRole('button', { name: 'Show notes' });
+      const notesUrl = (courseId) => `${getSiteConfig().lmsBaseUrl}/api/example/notes/${courseId}`;
+
+      // Available on the units the notes endpoint lists, as a plugin's check would decide with a query of its own.
+      const useNotesAvailable = ({ courseId, unitId }) => !!useQuery({
+        queryKey: ['org.example.notes', courseId],
+        queryFn: async () => (await getAuthenticatedHttpClient().get(notesUrl(courseId))).data,
+      }).data?.includes(unitId);
+
+      // A course and, as a plugin registers it, the widget; the endpoint lists the unit unless `notedUnits` says not.
+      const mockNotesCourse = (notedUnits) => {
+        const fixtures = mockCourseRequests();
+        fixtures.axiosMock.onGet(notesUrl(fixtures.courseId)).reply(200, notedUnits ?? [fixtures.unitId]);
+        addSidebarWidgets([{
+          id: notesId,
+          Trigger: () => (
+            <SidebarTriggerBase sidebarId={notesId} ariaLabel="Show notes"><span>Notes</span></SidebarTriggerBase>
+          ),
+          Panel: () => (
+            <SidebarBase title="Notes" ariaLabel="Notes" sidebarId={notesId} className="ml-4">
+              <p>The unit&apos;s notes</p>
+            </SidebarBase>
+          ),
+          isAvailable: useNotesAvailable,
+        }]);
+        return fixtures;
+      };
+
+      it('opens the widget on render when it is the stored preference', async () => {
+        const fixtures = mockNotesCourse();
+        window.localStorage.setItem(`sidebar.${fixtures.courseId}`, JSON.stringify(notesId));
+        renderCourse(fixtures);
+
+        expect(await screen.findByText('The unit\'s notes')).toBeInTheDocument();
+        expect(notesPanel()).toBeInTheDocument();
+        expect(outlineNav()).not.toBeInTheDocument();
+        await notesTrigger();
+      });
+
+      it('keeps the widget closed on render when the user previously closed the sidebar', async () => {
+        window.sessionStorage.setItem('sidebarClosedByUser', 'true');
+        renderCourse(mockNotesCourse());
+
+        // The trigger shows once the check's data has loaded; nothing opens in response.
+        await notesTrigger();
+        expect(notesPanel()).not.toBeInTheDocument();
+        expect(outlineNav()).not.toBeInTheDocument();
+      });
+
+      it('opens the widget when the user clicks its trigger, closing the outline, and closes it again', async () => {
+        const user = userEvent.setup();
+        renderCourse(mockNotesCourse());
+        await screen.findByRole('navigation', { name: 'Course outline' });
+
+        await user.click(await notesTrigger());
+
+        expect(await screen.findByText('The unit\'s notes')).toBeInTheDocument();
+        expect(outlineNav()).not.toBeInTheDocument();
+
+        await user.click(await notesTrigger());
+
+        await waitFor(() => expect(notesPanel()).not.toBeInTheDocument());
+      });
+
+      it('opens the course outline when the user clicks its trigger, closing the widget', async () => {
+        const user = userEvent.setup();
+        const fixtures = mockNotesCourse();
+        window.localStorage.setItem(`sidebar.${fixtures.courseId}`, JSON.stringify(notesId));
+        renderCourse(fixtures);
+        await screen.findByText('The unit\'s notes');
+
+        await user.click(screen.getByRole('button', { name: 'Toggle course outline tray' }));
+
+        expect(await screen.findByRole('navigation', { name: 'Course outline' })).toBeInTheDocument();
+        expect(notesPanel()).not.toBeInTheDocument();
+      });
+
+      it('offers no trigger on a unit the check rules out', async () => {
+        const fixtures = mockNotesCourse([]);
+        renderCourse(fixtures);
+        await screen.findByRole('navigation', { name: 'Course outline' });
+        await waitFor(() => expect(fixtures.axiosMock.history.get.map(request => request.url))
+          .toContain(notesUrl(fixtures.courseId)));
+
+        expect(screen.queryByRole('button', { name: 'Show notes' })).not.toBeInTheDocument();
+        expect(notesPanel()).not.toBeInTheDocument();
+      });
     });
   });
 
