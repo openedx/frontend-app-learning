@@ -9,7 +9,7 @@ import { CheckCircle, Shuffle } from '@openedx/paragon/icons';
 import { FormattedMessage } from '@openedx/frontend-base';
 import { useMarkPathwayAchievementsSeen } from '../data/apiHooks';
 import type { PathwayData, PathwayItemData } from '../data/types';
-import { ItemBadge } from '../item-badge/ItemBadge';
+import { CategoryBadge } from '../category-badge/CategoryBadge';
 import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
 import { getPathwayTabUrl } from '../urls';
 import { messages } from './messages';
@@ -82,7 +82,7 @@ export const PathwayOutline = ({
           {pathway?.content.displayName}
         </h1>
         {pathway?.categoryLabel && (
-          <ItemBadge
+          <CategoryBadge
             categoryLabel={pathway.categoryLabel}
             categoryBackgroundColor={pathway.categoryBackgroundColor}
             categoryTextColor={pathway.categoryTextColor}
