@@ -6,14 +6,12 @@ import { breakpoints } from '@openedx/paragon';
 import userEvent from '@testing-library/user-event';
 import { screen, waitFor, within } from '@testing-library/react';
 
-import { discussionsSidebarRole } from '@src/constants';
 import routes from '@src/routes';
 import { courseBreadcrumbsSlotId } from '@src/slots/CourseBreadcrumbsSlot';
 import { learnerToolsSlotId } from '@src/slots/LearnerToolsSlot';
 import { loadUnit, mockCourseRequests, unitPath } from '@src/tests/courseware';
 import { renderRoutes } from '@src/tests/render';
-import { addExternalRoute, addSlotOperations } from '@src/tests/slots';
-import { discussionsSidebarWidgetId } from '@src/widgets/DiscussionsSidebar';
+import { addSlotOperations } from '@src/tests/slots';
 import { testIDs } from './sequence/Unit/ContentIFrame';
 
 // The legacy app's celebration cases are in celebration/CelebrationModal.test.jsx.
@@ -262,80 +260,11 @@ describe('Course', () => {
       expect(await screen.findByRole('navigation', { name: 'Course outline' })).toBeInTheDocument();
     });
 
-    describe('with the discussions sidebar', () => {
-      const discussionsPanel = () => screen.queryByTestId(`sidebar-${discussionsSidebarWidgetId}`);
-      const discussionsTrigger = () => screen.findByRole('button', { name: 'Show discussions tray' });
+    it('offers no sidebar widget of its own', async () => {
+      renderCourse(mockCourseRequests());
+      await screen.findByRole('navigation', { name: 'Course outline' });
 
-      // A course whose units have in-context discussions, on a site that provides the discussions sidebar role.
-      const mockDiscussionsCourse = () => {
-        addExternalRoute(discussionsSidebarRole, 'http://localhost:2002/discussions/sidebar');
-        return mockCourseRequests({ discussionsProvider: 'openedx' });
-      };
-
-      it('opens discussions on render when it is the stored preference, with the discussions app for the unit', async () => {
-        const fixtures = mockDiscussionsCourse();
-        window.localStorage.setItem(`sidebar.${fixtures.courseId}`, JSON.stringify(discussionsSidebarWidgetId));
-        renderCourse(fixtures);
-
-        expect(await screen.findByTitle('Discussions')).toHaveAttribute(
-          'src',
-          `http://localhost:2002/discussions/sidebar/${fixtures.courseId}/category/${fixtures.unitId}`,
-        );
-        expect(discussionsPanel()).toBeInTheDocument();
-        expect(outlineNav()).not.toBeInTheDocument();
-        // The trigger loads lazily too: wait for it, or it can finish loading after the test has ended.
-        await discussionsTrigger();
-      });
-
-      it('keeps discussions closed on render when the user previously closed the sidebar', async () => {
-        window.sessionStorage.setItem('sidebarClosedByUser', 'true');
-        renderCourse(mockDiscussionsCourse());
-
-        // The trigger shows once the topics have loaded; nothing opens in response.
-        await discussionsTrigger();
-        expect(discussionsPanel()).not.toBeInTheDocument();
-        expect(outlineNav()).not.toBeInTheDocument();
-      });
-
-      it('opens discussions when the user clicks its trigger, closing the outline, and closes it again', async () => {
-        const user = userEvent.setup();
-        renderCourse(mockDiscussionsCourse());
-        await screen.findByRole('navigation', { name: 'Course outline' });
-
-        await user.click(await discussionsTrigger());
-
-        expect(await screen.findByTitle('Discussions')).toBeInTheDocument();
-        expect(outlineNav()).not.toBeInTheDocument();
-
-        await user.click(await discussionsTrigger());
-
-        await waitFor(() => expect(discussionsPanel()).not.toBeInTheDocument());
-      });
-
-      it('opens the course outline when the user clicks its trigger, closing discussions', async () => {
-        const user = userEvent.setup();
-        const fixtures = mockDiscussionsCourse();
-        window.localStorage.setItem(`sidebar.${fixtures.courseId}`, JSON.stringify(discussionsSidebarWidgetId));
-        renderCourse(fixtures);
-        await screen.findByTitle('Discussions');
-
-        await user.click(screen.getByRole('button', { name: 'Toggle course outline tray' }));
-
-        expect(await screen.findByRole('navigation', { name: 'Course outline' })).toBeInTheDocument();
-        expect(discussionsPanel()).not.toBeInTheDocument();
-      });
-
-      it('offers no discussions, and requests no topics, when nothing provides the discussions sidebar role', async () => {
-        const fixtures = mockCourseRequests({ discussionsProvider: 'openedx' });
-        window.localStorage.setItem(`sidebar.${fixtures.courseId}`, JSON.stringify(discussionsSidebarWidgetId));
-        renderCourse(fixtures);
-        await screen.findByTestId(testIDs.contentIFrame);
-
-        expect(screen.queryByRole('button', { name: 'Show discussions tray' })).not.toBeInTheDocument();
-        expect(discussionsPanel()).not.toBeInTheDocument();
-        expect(fixtures.axiosMock.history.get.map(request => request.url))
-          .not.toContainEqual(expect.stringContaining('/api/discussion/'));
-      });
+      expect(screen.queryByTestId(/^sidebar-/)).not.toBeInTheDocument();
     });
   });
 
