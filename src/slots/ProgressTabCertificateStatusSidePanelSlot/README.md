@@ -5,7 +5,7 @@
 ### Slot Props
 
 * `courseId: string` - the ID of the current course.
-* `targetUserId?: string` - the user ID from the `progress/:targetUserId` route, which course staff use to view one learner's progress. `undefined` on the `progress` route.
+* `targetUserId?: string` - the [Progress tab widget](../../widgets/ProgressTab/README.md)'s own `targetUserId` prop, passed down: the ID of the learner whose progress the tab shows. `undefined` when the tab was given none.
 
 ## Description
 
