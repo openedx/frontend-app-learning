@@ -17,9 +17,9 @@ const app: App = {
   appId: 'org.openedx.frontend.app.learning.courseInfoStrip',
   slots: [
     {
-      slotId: 'org.openedx.frontend.slot.header.masqueradeBar.v1',
+      slotId: 'org.openedx.frontend.slot.header.main.v1',
       id: courseInfoStripWidgetId,
-      op: WidgetOperationTypes.PREPEND,
+      op: WidgetOperationTypes.APPEND,
       component: LazyCourseInfoStripWidget,
       condition: { active: [learningCourseRole] },
     },
