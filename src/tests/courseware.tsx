@@ -6,7 +6,6 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { appId } from '@src/constants';
 import { CourseParamsProvider } from '@src/generic/course-params';
-import { buildTopicsFromUnits } from '@src/courseware/data/__factories__/discussionTopics.factory';
 import buildSimpleCourseAndSequenceMetadata from '@src/courseware/data/__factories__/sequenceMetadata.factory';
 import { buildOutlineFromBlocks } from '@src/courseware/data/__factories__/learningSequencesOutline.factory';
 import { appendBrowserTimezoneToUrl } from '@src/utils';
@@ -28,10 +27,6 @@ interface MockCourseRequestsOptions {
   preventOutlineSidebarLoad?: boolean;
   // The navigation sidebar's toggles payload.
   enableCompletionTracking?: { enable_completion_tracking: boolean };
-  // The course's discussion provider: only `openedx` has topics the discussions sidebar reads. Default: `legacy`.
-  discussionsProvider?: string;
-  // Whether each unit's discussion topic is enabled in context. Default: true.
-  enabledInContext?: boolean;
 }
 
 /*
@@ -55,10 +50,6 @@ export function mockCourseRequests(options: MockCourseRequestsOptions = {}) {
     .reply(200, courseHomeMetadata);
   axiosMock.onGet(new RegExp(`${lmsBaseUrl}/api/learning_sequences/v1/course_outline/*`))
     .reply(200, buildOutlineFromBlocks(courseBlocks));
-  axiosMock.onGet(`${lmsBaseUrl}/api/discussion/v1/courses/${courseId}`)
-    .reply(200, { provider: options.discussionsProvider ?? 'legacy' });
-  axiosMock.onGet(`${lmsBaseUrl}/api/discussion/v2/course_topics/${courseId}`)
-    .reply(200, buildTopicsFromUnits(unitBlocks, options.enabledInContext ?? true));
   axiosMock.onGet(`${lmsBaseUrl}/courses/${courseId}/courseware-navigation-sidebar/toggles/`)
     .reply(200, options.enableCompletionTracking ?? { enable_completion_tracking: true });
   const outlineSidebarUrl = `${lmsBaseUrl}/api/course_home/v1/navigation/${courseId}`;

@@ -8,11 +8,10 @@ import {
   providesCourseBarRolesId,
 } from '@openedx/frontend-base';
 
-import { learningApp } from './index';
+import { auxiliarySidebarSlotId, auxiliarySidebarTriggerSlotId, learningApp } from './index';
 import { coursewareSearchApp } from './widgets/CoursewareSearch';
 import { coursewareTabApp } from './widgets/CoursewareTab';
 import { datesTabApp } from './widgets/DatesTab';
-import { discussionsSidebarApp } from './widgets/DiscussionsSidebar';
 import { learningHeaderApp } from './widgets/LearningHeader';
 import { liveTabApp } from './widgets/LiveTab';
 import { outlineTabApp } from './widgets/OutlineTab';
@@ -36,13 +35,17 @@ describe('learningApp', () => {
     expect(learningApp.slots).toEqual([
       ...(learningHeaderApp.slots ?? []),
       ...(coursewareSearchApp.slots ?? []),
-      ...(discussionsSidebarApp.slots ?? []),
       ...(outlineTabApp.slots ?? []),
       ...(datesTabApp.slots ?? []),
       ...(progressTabApp.slots ?? []),
       ...(liveTabApp.slots ?? []),
       ...(coursewareTabApp.slots ?? []),
     ]);
+  });
+
+  it('registers no sidebar widget of its own', () => {
+    const sidebarSlotIds = [auxiliarySidebarSlotId, auxiliarySidebarTriggerSlotId];
+    expect((learningApp.slots ?? []).filter(({ slotId }) => sidebarSlotIds.includes(slotId))).toEqual([]);
   });
 
   it('provides the course role to the course bar and the masquerade bar', () => {

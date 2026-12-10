@@ -21,10 +21,10 @@ import { normalizeCourseNavigationOutline } from './courseNavigationOutline';
 import { normalizeSequenceMetadata } from './sequenceMetadata';
 import type { CourseNavigationOutline } from './courseNavigationOutline';
 import {
-  courseOutlineStructureQuery, coursewareMetadataQuery, coursewareOutlineSidebarTogglesQuery, discussionTopicsQuery,
+  courseOutlineStructureQuery, coursewareMetadataQuery, coursewareOutlineSidebarTogglesQuery,
   minimalCourseOutlineQuery, parentSequenceQuery, resumeBlockQuery, sequenceMetadataQuery, sequenceMightBeUnit,
   updateSequenceUnit, useCheckBlockCompletion, useCourseOutlineStructure, useCoursewareMetadata,
-  useCoursewareOutlineSidebarToggles, useDiscussionTopic, useIsCourseLoaded, useIsPreview, useMinimalCourseOutline,
+  useCoursewareOutlineSidebarToggles, useIsCourseLoaded, useIsPreview, useMinimalCourseOutline,
   useSaveIntegritySignature, useSaveSequencePosition, useSequenceIds, useSequenceMetadata, useUnit,
 } from './apiHooks';
 
@@ -55,7 +55,6 @@ describe('courseware apiHooks', () => {
     ['parentSequenceQuery', parentSequenceQuery(courseId, 'unit')],
     ['courseOutlineStructureQuery', courseOutlineStructureQuery(courseId)],
     ['coursewareOutlineSidebarTogglesQuery', coursewareOutlineSidebarTogglesQuery(courseId)],
-    ['discussionTopicsQuery', discussionTopicsQuery(courseId)],
   ])('%s carries the query defaults', (_, options) => {
     expect(options).toMatchObject(queryDefaults);
   });
@@ -634,127 +633,6 @@ describe('courseware apiHooks — useCoursewareOutlineSidebarToggles', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.data).toBeUndefined();
-  });
-});
-
-describe('courseware apiHooks — discussionTopicsQuery', () => {
-  const courseMetadata = Factory.build('courseMetadata');
-  const courseId = courseMetadata.id;
-  const configUrl = `${getSiteConfig().lmsBaseUrl}/api/discussion/v1/courses/${courseId}`;
-  const topicsUrl = `${getSiteConfig().lmsBaseUrl}/api/discussion/v2/course_topics/${courseId}`;
-  const topicsQueryKey = discussionTopicsQuery(courseId).queryKey;
-
-  let axiosMock: MockAdapter;
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    axiosMock = new MockAdapter(getAuthenticatedHttpClient());
-    queryClient = createTestQueryClient();
-  });
-
-  it('loads openedx-provider topics that have a usage key', async () => {
-    axiosMock.onGet(configUrl).reply(200, { provider: 'openedx' });
-    axiosMock.onGet(topicsUrl).reply(200, [
-      { id: 'topic-1', usage_key: 'unit-1', enabled_in_context: true },
-      { id: 'course-wide-topic', usage_key: null, enabled_in_context: true },
-    ]);
-
-    await queryClient.query(discussionTopicsQuery(courseId));
-
-    expect(queryClient.getQueryData(topicsQueryKey)).toEqual([
-      { id: 'topic-1', usageKey: 'unit-1', enabledInContext: true },
-      // the course-wide topic has no usage key, so it is dropped
-    ]);
-  });
-
-  it('skips the topics request entirely for a legacy provider', async () => {
-    axiosMock.onGet(configUrl).reply(200, { provider: 'legacy' });
-
-    await queryClient.query(discussionTopicsQuery(courseId));
-
-    expect(axiosMock.history.get.map(request => request.url)).toEqual([configUrl]);
-    expect(queryClient.getQueryData(topicsQueryKey)).toEqual([]);
-  });
-
-  it('caches nothing when the config request fails', async () => {
-    axiosMock.onGet(configUrl).networkError();
-
-    await expect(queryClient.query(discussionTopicsQuery(courseId))).rejects.toThrow();
-
-    expect(queryClient.getQueryData(topicsQueryKey)).toBeUndefined();
-  });
-});
-
-describe('courseware apiHooks — useDiscussionTopic', () => {
-  const courseMetadata = Factory.build('courseMetadata');
-  const courseId = courseMetadata.id;
-  const configUrl = `${getSiteConfig().lmsBaseUrl}/api/discussion/v1/courses/${courseId}`;
-  const topicsUrl = `${getSiteConfig().lmsBaseUrl}/api/discussion/v2/course_topics/${courseId}`;
-  const topic = { id: 'topic-1', usageKey: 'unit-1', enabledInContext: true };
-
-  let axiosMock: MockAdapter;
-
-  const makeWrapper = (client: QueryClient) => function Wrapper(
-    { children }: { children: ReactNode },
-  ) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  };
-
-  const mockTopics = () => {
-    axiosMock.onGet(configUrl).reply(200, { provider: 'openedx' });
-    axiosMock.onGet(topicsUrl).reply(200, [{ id: 'topic-1', usage_key: 'unit-1', enabled_in_context: true }]);
-  };
-
-  const renderTopic = (unitId: string, queryClient: QueryClient) => (
-    renderHook(() => useDiscussionTopic(courseId, unitId), { wrapper: makeWrapper(queryClient) })
-  );
-
-  beforeEach(() => {
-    axiosMock = new MockAdapter(getAuthenticatedHttpClient());
-  });
-
-  it('returns the topic for its unit', async () => {
-    mockTopics();
-    const queryClient = createTestQueryClient();
-    await queryClient.query(discussionTopicsQuery(courseId));
-
-    const { result } = renderTopic('unit-1', queryClient);
-
-    expect(result.current.data).toEqual(topic);
-  });
-
-  it('returns undefined for a unit with no topic', async () => {
-    mockTopics();
-    const queryClient = createTestQueryClient();
-    await queryClient.query(discussionTopicsQuery(courseId));
-
-    const { result } = renderTopic('unit-2', queryClient);
-
-    expect(result.current.data).toBeUndefined();
-  });
-
-  it('fetches nothing on its own', async () => {
-    mockTopics();
-
-    const { result } = renderTopic('unit-1', createTestQueryClient());
-    await act(async () => {});
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(result.current.data).toBeUndefined();
-    expect(axiosMock.history.get).toHaveLength(0);
-  });
-
-  it('sees the topics when the query resolves after it mounted', async () => {
-    mockTopics();
-    const queryClient = createTestQueryClient();
-    const { result } = renderTopic('unit-1', queryClient);
-    expect(result.current.data).toBeUndefined();
-
-    await act(async () => {
-      await queryClient.query(discussionTopicsQuery(courseId));
-    });
-
-    await waitFor(() => expect(result.current.data).toEqual(topic));
   });
 });
 

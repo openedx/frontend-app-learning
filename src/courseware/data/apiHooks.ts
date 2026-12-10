@@ -10,8 +10,8 @@ import { queryDefaults } from '@src/queryClient';
 import { courseHomeMetaQuery, useCourseHomeMeta } from '@src/course-home/data/apiHooks';
 import { useIsPreview } from '@src/generic/course-params';
 import {
-  getBlockCompletion, getCourseDiscussionConfig, getCourseMetadata, getCourseOutline,
-  getCoursewareOutlineSidebarToggles, getCourseTopics, getLearningSequencesOutline, getMasquerade, getResumeBlock,
+  getBlockCompletion, getCourseMetadata, getCourseOutline,
+  getCoursewareOutlineSidebarToggles, getLearningSequencesOutline, getMasquerade, getResumeBlock,
   getSequenceForUnitDeprecated, getSequenceMetadata, postIntegritySignature, postSequencePosition,
 } from './api';
 import { applyUnitCompletion, type CourseNavigationOutline } from './courseNavigationOutline';
@@ -237,40 +237,6 @@ export const coursewareOutlineSidebarTogglesQuery = (courseId: string) => queryO
 export const useCoursewareOutlineSidebarToggles = (courseId: string | undefined) => useQuery({
   ...coursewareOutlineSidebarTogglesQuery(courseId!),
   enabled: !!courseId,
-});
-
-// Names only the fields this repo's TypeScript readers need; the endpoint returns many more,
-// left reachable as `unknown` so plugins importing this type are not limited to our list.
-// The full shape is openedx-platform's to describe — a copy of it here would drift — so this
-// stays partial until the platform ships types we can import.
-export interface DiscussionTopic {
-  id: string;
-  usageKey: string | null;
-  enabledInContext: boolean;
-  [key: string]: unknown;
-}
-
-// Observed by DiscussionsProvider, which owns the fetch.
-export const discussionTopicsQuery = (courseId: string) => queryOptions({
-  ...queryDefaults,
-  queryKey: [...coursewareKey, 'discussionTopics', courseId] as const,
-  queryFn: async () => {
-    const config: { provider: string } = await getCourseDiscussionConfig(courseId);
-    // Only load topics for the openedx provider, the legacy provider uses
-    // the xblock
-    if (config.provider !== 'openedx') {
-      return [];
-    }
-    const topics: DiscussionTopic[] = await getCourseTopics(courseId);
-    return topics.filter(topic => topic.usageKey);
-  },
-});
-
-// Reads the topic DiscussionsProvider loaded for the unit; never fetches.
-export const useDiscussionTopic = (courseId: string, unitId: string) => useQuery({
-  ...discussionTopicsQuery(courseId),
-  enabled: false,
-  select: (topics) => topics.find(topic => topic.usageKey === unitId),
 });
 
 interface CheckBlockCompletionVars {

@@ -5,8 +5,7 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { auxiliarySidebarSlotId } from '@src/slots/AuxiliarySidebarSlot';
 import { addSidebarWidgets } from '@src/tests/auxiliarySidebar';
-import { addSlotOperations, addTestApp } from '@src/tests/slots';
-import { discussionsSidebarWidgetId } from '@src/widgets/DiscussionsSidebar';
+import { addSlotOperations } from '@src/tests/slots';
 import { useAuxiliarySidebarWidgets } from './auxiliarySidebarWidgets';
 import { SidebarProvider, useSidebar } from './SidebarContext';
 
@@ -18,7 +17,6 @@ jest.mock('@src/course-home/data/apiHooks', () => ({
 jest.mock('@src/courseware/data/apiHooks', () => ({
   ...jest.requireActual('@src/courseware/data/apiHooks'),
   useCoursewareMetadata: jest.fn(() => ({ data: {} })),
-  useDiscussionTopic: jest.fn(() => ({ data: undefined })),
   useMinimalCourseOutline: jest.fn(() => ({ data: undefined })),
 }));
 
@@ -295,37 +293,39 @@ describe('the sidebar widget list', () => {
     slotId: auxiliarySidebarSlotId, relatedId, op: WidgetOperationTypes.OPTIONS, options,
   }]);
 
-  // Learning registers its own discussions widget, so it is in every list. It is not available here: the unit has
-  // no discussion topic.
-  const learningWidgets = discussionsSidebarWidgetId;
+  it('holds no widget of its own: only the panels other apps put in the slot', () => {
+    renderWithoutWidgets(<WidgetList />);
+
+    expect(widgetList()).toBe('');
+  });
 
   it('holds the panels in the order of the slot', () => {
     addSidebarWidgets([stubWidget('NOTES'), stubWidget('GLOSSARY')]);
     renderWithoutWidgets(<WidgetList />);
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES,GLOSSARY`);
+    expect(widgetList()).toBe('NOTES,GLOSSARY');
   });
 
   it('follows the slot operations a site reorders the panels with', () => {
-    addSidebarWidgets([stubWidget('NOTES')]);
+    addSidebarWidgets([stubWidget('NOTES', { isAvailable: () => false }), stubWidget('TOOLS')]);
     addSlotOperations([{
       slotId: auxiliarySidebarSlotId,
       id: 'GLOSSARY',
       op: WidgetOperationTypes.INSERT_BEFORE,
-      relatedId: discussionsSidebarWidgetId,
+      relatedId: 'NOTES',
       element: <div />,
     }]);
     renderInProvider();
 
-    expect(widgetList()).toBe(`GLOSSARY,${learningWidgets},NOTES`);
-    expect(availableIds()).toBe('GLOSSARY,NOTES');
+    expect(widgetList()).toBe('GLOSSARY,NOTES,TOOLS');
+    expect(availableIds()).toBe('GLOSSARY,TOOLS');
   });
 
   it('treats a panel with no options as always available', () => {
     addSidebarWidgets([{ id: 'NO_OPTIONS', noOptions: true }]);
     renderInProvider();
 
-    expect(widgetList()).toBe(`${learningWidgets},NO_OPTIONS`);
+    expect(widgetList()).toBe('NO_OPTIONS');
     expect(availableIds()).toBe('NO_OPTIONS');
   });
 
@@ -333,7 +333,7 @@ describe('the sidebar widget list', () => {
     setOptions('NO_PANEL', { isAvailable: () => true });
     renderWithoutWidgets(<WidgetList />);
 
-    expect(widgetList()).toBe(learningWidgets);
+    expect(widgetList()).toBe('');
   });
 
   it('drops a widget whose panel a site removes, with its provider', () => {
@@ -341,7 +341,6 @@ describe('the sidebar widget list', () => {
     addSidebarWidgets([stubWidget('NOTES', { Provider })]);
     addSlotOperations([
       { slotId: auxiliarySidebarSlotId, op: WidgetOperationTypes.REMOVE, relatedId: 'NOTES' },
-      { slotId: auxiliarySidebarSlotId, op: WidgetOperationTypes.REMOVE, relatedId: discussionsSidebarWidgetId },
     ]);
     renderWithoutWidgets(
       <SidebarProvider courseId={courseId} unitId={unitId}><WidgetList /></SidebarProvider>,
@@ -383,7 +382,7 @@ describe('the sidebar widget list', () => {
     setOptions('OLD_NOTES', { isAvailable: () => false });
     renderInProvider();
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES`);
+    expect(widgetList()).toBe('NOTES');
     expect(availableIds()).toBe('');
   });
 
@@ -409,6 +408,6 @@ describe('the sidebar widget list', () => {
       </Slot>,
     );
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES`);
+    expect(widgetList()).toBe('NOTES');
   });
 });

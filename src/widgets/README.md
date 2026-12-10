@@ -14,7 +14,8 @@ Learning's app declares these in its `slots` (see `src/slots.tsx`), so every sit
 | [Help](./LearningHeader/README.md#help) | `org.openedx.frontend.widget.header.help.v1` | the shell's header, `org.openedx.frontend.slot.header.secondaryLinks.v1` |
 | [Dashboard menu item](./LearningHeader/README.md#dashboard) | `headerLinkDashboard` | the shell's header, `org.openedx.frontend.slot.header.authenticatedMenu.v1` |
 | [Courseware search](./CoursewareSearch/README.md) | `coursewareSearch` | the shell's course bar, `org.openedx.frontend.slot.header.courseNavigationBar.extraContent.v1` |
-| [Discussions sidebar](./DiscussionsSidebar/README.md) | `discussionsSidebar` (exported as `discussionsSidebarWidgetId`) | Learning's [auxiliary sidebar](../slots/AuxiliarySidebarSlot/README.md) and [its trigger slot](../slots/AuxiliarySidebarTriggerSlot/README.md) |
+
+Learning registers no sidebar widget of its own: the [auxiliary sidebar](../slots/AuxiliarySidebarSlot/README.md) holds what other apps put there. The in-context discussions panel, for one, is the [Discussions app's widget](https://github.com/openedx/frontend-app-discussions#the-in-context-sidebar).
 
 ### The tabs
 
