@@ -10,7 +10,7 @@
 
 ## Description
 
-This slot renders the auxiliary sidebar, beside the unit content (on the right in a left-to-right locale): the panels of the sidebar widgets. It has no default content. Its layout renders only the panel of the sidebar widget that is open. The widgets in this slot are the list of sidebar widgets the courseware page offers. Learning adds none itself: they come with other apps, such as Discussions.
+This slot renders the auxiliary sidebar, beside the unit content (on the right in a left-to-right locale): the panels of the sidebar widgets. It has no default content. Its layout renders only the panel of the sidebar widget that is open, and only while that widget is available on the unit. The widgets in this slot are the list of sidebar widgets the courseware page offers. Learning adds none itself: they come with other apps, such as Discussions.
 
 A sidebar widget is a panel here and a trigger in the [Auxiliary Sidebar Trigger Slot](../AuxiliarySidebarTriggerSlot/README.md), under the same widget ID, plus an optional widget options operation on the panel, for its availability and its provider. The order of the panels here is the order of the widgets: the first one available on the unit opens. The [sidebar README](../../courseware/course/sidebar/README.md) explains how to write one.
 

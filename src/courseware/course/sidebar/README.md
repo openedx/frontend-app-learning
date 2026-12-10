@@ -66,16 +66,47 @@ Add the app to the site config's `apps`. The smallest sidebar widget is the firs
 
 ```ts
 interface AuxiliarySidebarWidgetOptions {
-  isAvailable?: (context: SidebarAvailabilityContext) => boolean;   // per unit; default: always
+  isAvailable?: (context: SidebarAvailabilityContext) => boolean;   // per unit, may call hooks; default: always
   Provider?: ComponentType<{ children: ReactNode }>;                // mounted inside the sidebar provider
 }
 ```
 
 The package exports this type, and `SidebarAvailabilityContext`, the type of `isAvailable`'s argument. An option of the wrong kind is left out, so its default applies. When several operations set options on the same widget, they merge in the order the operations were declared, so a later app can change one option of an earlier app's widget, such as its availability check.
 
-`isAvailable` is asked about the unit the learner is on, every time it changes. It receives `courseId`, `unitId` and `course`: the courseware, course home and outline metadata, merged, with every field optional, since the first check can run before the data arrives. Keep it cheap: no requests.
+#### `isAvailable`
 
-`Provider` wraps the whole page inside `SidebarProvider`, whether or not the widget is available, for as long as the sidebar is mounted. That is the place for state the trigger and the panel share, and for loading the data `isAvailable` reads: the trigger only mounts once the widget is available, so it cannot load that data itself. Inside it, `useSidebar()`, which the package exports, gives the course and unit IDs. A provider that needs nothing from the sidebar belongs in the app's own `providers` instead, which the shell mounts site-wide.
+`isAvailable` is asked about the unit the learner is on. It receives `courseId`, `unitId` and `course`: the courseware, course home and outline metadata, merged, with every field optional, since the first check can run before the data arrives.
+
+There may be no unit: on a sequence URL that names none, `unitId` is `null`. A check must cope with that, usually by answering `false`, as the one below does.
+
+`SidebarProvider` calls it while it renders, so it may call hooks. A widget that needs data of its own reads a query there, and answers `false` until the data is in:
+
+```ts
+import { useQuery } from '@tanstack/react-query';
+
+const useNotesAvailable = ({ courseId, unitId }) => {
+  const { data: notedUnits } = useQuery({
+    queryKey: ['org.example.notes', courseId],
+    queryFn: () => fetchNotedUnits(courseId),
+  });
+  return !!notedUnits?.includes(unitId);
+};
+
+const notesOptions: AuxiliarySidebarWidgetOptions = { isAvailable: useNotesAvailable };
+```
+
+Calling hooks asks two things of it, as of any hook:
+
+- It calls the same hooks, in the same order, every time: no hook behind a condition or an early return. Naming it like a hook, as above, lets the linter hold it to that.
+- It is called on every render of `SidebarProvider`, not only when the unit changes, so keep it cheap. A query hook is fine: it requests once, and serves later renders from its cache.
+
+It runs outside the widget's own `Provider`, and outside `useSidebar()`'s context, so it can read neither: what it needs from the sidebar is in its argument. A plain function, with no hooks, works as before.
+
+If the list of sidebar widgets changes while the page is up (a `condition` on a panel's operation), `SidebarProvider` starts over with the new list, and its state with it: the sidebar makes its usual choice again, and the page it wraps mounts anew.
+
+#### `Provider`
+
+`Provider` wraps the whole page inside `SidebarProvider`, whether or not the widget is available, for as long as the sidebar is mounted. That is the place for state the trigger and the panel share. Inside it, `useSidebar()`, which the package exports, gives the course and unit IDs. A provider that needs nothing from the sidebar belongs in the app's own `providers` instead, which the shell mounts site-wide.
 
 ### The trigger and the panel
 
@@ -100,6 +131,9 @@ const NotesPanel = ({ courseId, unitId }) => (
 ```
 
 `SidebarTriggerBase` toggles the panel of the widget whose ID it is given. `SidebarBase` adds the title bar, the close button and the full-screen behavior on narrow screens, and closes itself when the page posts a `learning.events.sidebar.close` message. The trigger slot draws the marker under the trigger of the open panel.
+
+A trigger only renders while its widget is available on the unit, and so does a panel, so neither needs to repeat the widget's `isAvailable` check. A panel that was open when its widget stopped being available, or before its check had the data to say yes, shows nothing until the check says yes again.
+
 ## Removing or replacing another app's widget
 
 Removing a widget's panel switches the widget off: the trigger goes, and so do its options.
@@ -132,7 +166,7 @@ The legacy app registered sidebar widgets through the `SIDEBAR_WIDGETS` key in `
 | `Trigger` | the trigger slot operation's `component`. It no longer receives `onClick`: it toggles its own panel, through `SidebarTriggerBase`'s `sidebarId` or `useSidebar().toggleSidebar`. |
 | `Sidebar` | the panel slot operation's `component`. |
 | `priority` | gone: the order of the panels in the slot. `PREPEND` the panel, or `INSERT_BEFORE` another widget's, to put it ahead. |
-| `isAvailable` | the `isAvailable` option. Its argument has no `unit`: a widget that needs data of its own loads it in its `Provider`. |
+| `isAvailable` | the `isAvailable` option. Its argument has no `unit`: a check that needs data of its own loads it with a hook. |
 | `Provider` | the `Provider` option, or the app's `providers` if it needs nothing from the sidebar. |
 | `enabled` | gone: leave the widget out, or `REMOVE` its panel. |
 

@@ -6,7 +6,7 @@ import {
 } from '../utils/storage';
 
 interface Params {
-  unitId: string;
+  unitId: string | null;
   currentSidebar: string | null;
   setCurrentSidebar: (sidebarId: string | null) => void;
   getFirstAvailablePanel: () => string | null;

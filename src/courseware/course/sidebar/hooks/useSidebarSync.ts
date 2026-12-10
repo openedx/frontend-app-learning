@@ -10,7 +10,7 @@ interface Params {
   currentSidebar: string | null;
   setCurrentSidebar: (sidebarId: string | null) => void;
   courseId: string;
-  unitId: string;
+  unitId: string | null;
   shouldDisplayFullScreen: boolean;
   hasUserToggledRef: MutableRefObject<boolean>;
   courseOutlineSetByUnitRef: MutableRefObject<string | null>;
@@ -74,7 +74,7 @@ export function useSidebarSync({
           }
         }
       } else if (currentSidebar !== null) {
-        // initialSidebar is a RIGHT panel (DISCUSSIONS or WIDGETS)
+        // initialSidebar is a RIGHT panel (a sidebar widget's)
         // Only switch if current is also a panel (not null - user might have closed it)
         setCurrentSidebar(initialSidebar);
         setSidebarId(courseId, initialSidebar);

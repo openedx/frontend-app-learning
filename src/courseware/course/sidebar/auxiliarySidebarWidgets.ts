@@ -16,16 +16,18 @@ export const buildWidgetCourse = (
 ) => ({ ...coursewareMetadata, ...minimalCourseMetadata, ...courseHomeMeta });
 
 // What a widget's `isAvailable` is asked about: the unit the learner is on. Every field of `course` is optional,
-// since the first check can run before the data it reads has arrived.
+// since the first check can run before the data it reads has arrived. `unitId` is null on a sequence URL that names
+// no unit.
 export interface SidebarAvailabilityContext {
   courseId: string;
-  unitId: string;
+  unitId: string | null;
   course: ReturnType<typeof buildWidgetCourse>;
 }
 
 // The options of a sidebar widget: what a widget options operation on its panel, in the auxiliary sidebar slot, can set.
 export interface AuxiliarySidebarWidgetOptions {
-  // Whether the widget is offered on this unit. Default: always.
+  // Whether the widget is offered on this unit. Default: always. Called while SidebarProvider renders, so it may call
+  // hooks, such as a query for data of the widget's own.
   isAvailable?: (context: SidebarAvailabilityContext) => boolean;
   // Mounted inside the sidebar provider, around the whole page, whether or not the widget is available.
   Provider?: ComponentType<{ children: ReactNode }>;
@@ -63,8 +65,12 @@ const identityOf = (value?: object) => {
  * change one option of an earlier app's widget). That order is the order the widgets are offered in: the first
  * available one opens, and their triggers follow it. Options for a widget with no panel are ignored, which is what
  * lets a site switch a widget off by removing its panel, or put a condition on it.
+ *
+ * With the list comes its key: a string that changes whenever a widget or an option does. SidebarProvider mounts its
+ * state under that key, so that the availability checks, which may call hooks, are always the same functions in the
+ * same order for as long as that state is mounted.
  */
-export const useAuxiliarySidebarWidgets = (): SidebarWidget[] => {
+export const useAuxiliarySidebarWidgets = (): { widgets: SidebarWidget[]; key: string } => {
   const { identified } = useWidgetsForId(auxiliarySidebarSlotId);
   const operations = useWidgetOperations(auxiliarySidebarSlotId);
 
@@ -84,5 +90,5 @@ export const useAuxiliarySidebarWidgets = (): SidebarWidget[] => {
     .map(({ id, isAvailable, Provider }) => `${id} ${identityOf(isAvailable)} ${identityOf(Provider)}`)
     .join('\n');
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => widgets, [key]);
+  return useMemo(() => ({ widgets, key }), [key]);
 };
