@@ -5,9 +5,7 @@ import {
 import { useSearchParams } from 'react-router-dom';
 
 import { useCourseHomeMeta } from '@src/course-home/data/apiHooks';
-import {
-  useCoursewareMetadata, useDiscussionTopic, useMinimalCourseOutline,
-} from '@src/courseware/data/apiHooks';
+import { useCoursewareMetadata, useMinimalCourseOutline } from '@src/courseware/data/apiHooks';
 
 import { buildWidgetCourse, useAuxiliarySidebarWidgets } from './auxiliarySidebarWidgets';
 import {
@@ -43,7 +41,6 @@ export const SidebarProvider = ({
   const courseHomeMeta = useCourseHomeMeta(courseId, { enabled: false }).data;
   const coursewareMetadata = useCoursewareMetadata(courseId, { enabled: false }).data;
   const minimalCourseMetadata = useMinimalCourseOutline(courseId, { enabled: false }).data?.courses[courseId];
-  const unit = useDiscussionTopic(courseId, unitId).data;
   const width = useWindowSize().width ?? window.innerWidth;
   const shouldDisplayFullScreen = width < breakpoints.extraLarge.minWidth!;
   const shouldDisplaySidebarOpen = width > breakpoints.extraLarge.minWidth!;
@@ -56,7 +53,6 @@ export const SidebarProvider = ({
       courseId,
       unitId,
       course: buildWidgetCourse(coursewareMetadata, minimalCourseMetadata, courseHomeMeta),
-      unit,
     };
     return widgets.filter(widget => {
       if (widget.isAvailable) {
@@ -64,7 +60,7 @@ export const SidebarProvider = ({
       }
       return true; // If no isAvailable function, widget is always available
     });
-  }, [widgets, courseId, unitId, coursewareMetadata, minimalCourseMetadata, courseHomeMeta, unit]);
+  }, [widgets, courseId, unitId, coursewareMetadata, minimalCourseMetadata, courseHomeMeta]);
 
   // Helper to get the first available panel, in the order of the auxiliary sidebar slot
   const getFirstAvailablePanel = useCallback(() => {

@@ -12,10 +12,6 @@ export const profileRole = 'org.openedx.frontend.role.profile';
 export const discussionsRole = 'org.openedx.frontend.role.discussions';
 export const accountRole = 'org.openedx.frontend.role.account';
 export const coursesRole = 'org.openedx.frontend.role.courses';
-// The chromeless Discussions route the auxiliary sidebar embeds, with `/<course id>/category/<unit id>` appended.
-// Both the role name and that sub-path are local proposals: openedx/frontend-app-discussions#802 has not fixed
-// either yet.
-export const discussionsSidebarRole = 'org.openedx.frontend.role.discussionsSidebar';
 
 export const WIDGETS = {
   COURSE_OUTLINE: 'COURSE_OUTLINE',

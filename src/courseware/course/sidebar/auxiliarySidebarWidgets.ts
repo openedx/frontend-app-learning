@@ -4,7 +4,6 @@ import {
 import { useMemo, type ComponentType, type ReactNode } from 'react';
 
 import type { CourseHomeMeta } from '@src/course-home/data/api';
-import type { DiscussionTopic } from '@src/courseware/data/apiHooks';
 import type { CoursewareMeta } from '@src/courseware/data/coursewareMeta';
 import type { MinimalCourseMetadata } from '@src/courseware/data/minimalCourseOutline';
 import { auxiliarySidebarSlotId } from '@src/slots/AuxiliarySidebarSlot';
@@ -17,12 +16,11 @@ export const buildWidgetCourse = (
 ) => ({ ...coursewareMetadata, ...minimalCourseMetadata, ...courseHomeMeta });
 
 // What a widget's `isAvailable` is asked about: the unit the learner is on. Every field of `course` is optional,
-// since the first check can run before the data it reads has arrived. `unit` is the unit's discussion topic.
+// since the first check can run before the data it reads has arrived.
 export interface SidebarAvailabilityContext {
   courseId: string;
   unitId: string;
   course: ReturnType<typeof buildWidgetCourse>;
-  unit?: DiscussionTopic;
 }
 
 // The options of a sidebar widget: what a widget options operation on its panel, in the auxiliary sidebar slot, can set.

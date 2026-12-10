@@ -24,16 +24,6 @@ export function addTestApp(app: Omit<App, 'appId'>) {
   });
 }
 
-// Points `role` at an external URL for the current test only, as a site's `externalRoutes` would.
-export function addExternalRoute(role: string, url: string) {
-  const siteConfig = getSiteConfig();
-  originalSiteConfig ??= siteConfig;
-  setSiteConfig({
-    ...siteConfig,
-    externalRoutes: [...(siteConfig.externalRoutes ?? []), { role, url }],
-  });
-}
-
 // Installs slot operations for the current test only, as the `slots` of an app of their own.
 export function addSlotOperations(slots: SlotOperation[]) {
   addTestApp({ slots });

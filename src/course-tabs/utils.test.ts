@@ -2,7 +2,6 @@ import {
   getActiveTabTitle,
   hasCourseOutlineTab,
   hasDatesTab,
-  hasDiscussionTab,
   hasProgressTab,
   isActiveTab,
 } from './utils';
@@ -63,19 +62,5 @@ describe.each([
 
   it('is false before the tabs have loaded', () => {
     expect(hasTab(undefined)).toBe(false);
-  });
-});
-
-describe('hasDiscussionTab', () => {
-  it('is true when the course has a discussion tab', () => {
-    expect(hasDiscussionTab(tabs)).toBe(true);
-  });
-
-  it('is false when it does not', () => {
-    expect(hasDiscussionTab([datesTab])).toBe(false);
-  });
-
-  it('is false before the tabs have loaded', () => {
-    expect(hasDiscussionTab(undefined)).toBe(false);
   });
 });

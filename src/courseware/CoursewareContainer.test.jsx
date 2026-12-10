@@ -161,9 +161,6 @@ describe('CoursewareContainer', () => {
         axiosMock.onGet(sequenceMetadataUrl).reply(422, {});
       });
 
-    const discussionConfigUrl = new RegExp(`${getSiteConfig().lmsBaseUrl}/api/discussion/v1/courses/*`);
-    axiosMock.onGet(discussionConfigUrl).reply(200, { provider: 'legacy' });
-
     // The outline sidebar (rendered via its trigger) fetches these at render.
     const navigationUrlRegExp = new RegExp(`${getSiteConfig().lmsBaseUrl}/api/course_home/v1/navigation/*`);
     axiosMock.onGet(navigationUrlRegExp).reply(200, courseBlocks);

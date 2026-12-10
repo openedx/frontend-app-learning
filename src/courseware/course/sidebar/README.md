@@ -3,7 +3,7 @@
 Two sidebars sit beside the unit content, in the same row:
 
 - the **navigation sidebar** (the course outline), documented in [`sidebars/course-outline/`](sidebars/course-outline/README.md);
-- the **auxiliary sidebar**, which holds the panels of the _sidebar widgets_ a site registers. Learning registers one itself, the [discussions widget](../../../widgets/DiscussionsSidebar/README.md).
+- the **auxiliary sidebar**, which holds the panels of the _sidebar widgets_ a site registers. Learning registers none of its own: the in-context discussions panel, for one, is the [Discussions app's widget](https://github.com/openedx/frontend-app-discussions#the-in-context-sidebar), and is documented there.
 
 One panel is open at a time, across both. `SidebarProvider` decides which, on every unit change: the course outline by default, and, for a learner who last had a widget's panel open, the first sidebar widget available on the unit, in the order of the panels in the auxiliary sidebar slot. A learner's toggles go through `useSidebar().toggleSidebar(id)`.
 
@@ -71,9 +71,9 @@ interface AuxiliarySidebarWidgetOptions {
 }
 ```
 
-The package exports this type, and `SidebarAvailabilityContext`, the type of `isAvailable`'s argument. An option of the wrong kind is left out, so its default applies. When several operations set options on the same widget, they merge in the order the operations were declared, so a later app can change one option of an earlier app's widget, such as the discussions widget's availability check.
+The package exports this type, and `SidebarAvailabilityContext`, the type of `isAvailable`'s argument. An option of the wrong kind is left out, so its default applies. When several operations set options on the same widget, they merge in the order the operations were declared, so a later app can change one option of an earlier app's widget, such as its availability check.
 
-`isAvailable` is asked about the unit the learner is on, every time it changes. It receives `courseId`, `unitId`, `course` (the courseware, course home and outline metadata, merged, with every field optional, since the first check can run before the data arrives) and `unit` (the unit's discussion topic). Keep it cheap: no requests.
+`isAvailable` is asked about the unit the learner is on, every time it changes. It receives `courseId`, `unitId` and `course`: the courseware, course home and outline metadata, merged, with every field optional, since the first check can run before the data arrives. Keep it cheap: no requests.
 
 `Provider` wraps the whole page inside `SidebarProvider`, whether or not the widget is available, for as long as the sidebar is mounted. That is the place for state the trigger and the panel share, and for loading the data `isAvailable` reads: the trigger only mounts once the widget is available, so it cannot load that data itself. Inside it, `useSidebar()`, which the package exports, gives the course and unit IDs. A provider that needs nothing from the sidebar belongs in the app's own `providers` instead, which the shell mounts site-wide.
 
@@ -100,28 +100,27 @@ const NotesPanel = ({ courseId, unitId }) => (
 ```
 
 `SidebarTriggerBase` toggles the panel of the widget whose ID it is given. `SidebarBase` adds the title bar, the close button and the full-screen behavior on narrow screens, and closes itself when the page posts a `learning.events.sidebar.close` message. The trigger slot draws the marker under the trigger of the open panel.
+## Removing or replacing another app's widget
 
-## Removing or replacing the discussions widget
-
-The discussions widget is registered the same way, under `org.openedx.frontend.widget.learning.discussionsSidebar.v1` (exported as `discussionsSidebarWidgetId`). Removing its panel switches it off: the trigger goes, and so do its options.
+Removing a widget's panel switches the widget off: the trigger goes, and so do its options.
 
 ```tsx
 import { App, WidgetOperationTypes } from '@openedx/frontend-base';
-import { auxiliarySidebarSlotId, discussionsSidebarWidgetId } from '@openedx/frontend-app-learning';
+import { auxiliarySidebarSlotId } from '@openedx/frontend-app-learning';
 
-const noDiscussionsSidebarApp: App = {
-  appId: 'org.example.app.noDiscussionsSidebar',
+const noNotesSidebarApp: App = {
+  appId: 'org.example.app.noNotesSidebar',
   slots: [
     {
       slotId: auxiliarySidebarSlotId,
       op: WidgetOperationTypes.REMOVE,
-      relatedId: discussionsSidebarWidgetId,
+      relatedId: 'org.example.widget.notesSidebar.v1',
     },
   ],
 };
 ```
 
-To replace it, remove it this way and register your own widget under a new ID. A `condition` on its panel operation limits it the same way.
+To replace a widget, remove it this way and register your own under a new ID. A `condition` on the removal limits it the same way.
 
 ## Migrating from `SIDEBAR_WIDGETS`
 
@@ -133,8 +132,10 @@ The legacy app registered sidebar widgets through the `SIDEBAR_WIDGETS` key in `
 | `Trigger` | the trigger slot operation's `component`. It no longer receives `onClick`: it toggles its own panel, through `SidebarTriggerBase`'s `sidebarId` or `useSidebar().toggleSidebar`. |
 | `Sidebar` | the panel slot operation's `component`. |
 | `priority` | gone: the order of the panels in the slot. `PREPEND` the panel, or `INSERT_BEFORE` another widget's, to put it ahead. |
-| `isAvailable` | the `isAvailable` option, with the same argument. |
+| `isAvailable` | the `isAvailable` option. Its argument has no `unit`: a widget that needs data of its own loads it in its `Provider`. |
 | `Provider` | the `Provider` option, or the app's `providers` if it needs nothing from the sidebar. |
 | `enabled` | gone: leave the widget out, or `REMOVE` its panel. |
 
-The built-in upgrade widget is not part of this package. A site that wants an upsell in the sidebar registers it as its own sidebar widget. The stored sidebar of a learner who had the discussions panel open (`DISCUSSIONS`) no longer names a widget, so the sidebar falls back to its usual choice once.
+The built-in upgrade widget is not part of this package. A site that wants an upsell in the sidebar registers it as its own sidebar widget.
+
+The discussions widget is not part of this package either: it belongs to the Discussions app now, under an ID of its own. A learner's stored sidebar that names the old one (`DISCUSSIONS`, or `org.openedx.frontend.widget.learning.discussionsSidebar.v1`) is treated as a widget that is never available. On a wide screen, a unit where some widget is available opens the first one. On a unit where none is, nothing opens, not even the course outline, and the old ID stays stored until the learner picks a sidebar.
