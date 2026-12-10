@@ -10,6 +10,7 @@ describe('getAccessDeniedRedirectUrl', () => {
     ['audit_expired', '/redirect/dashboard'],
     ['course_not_started', '/redirect/dashboard'],
     ['course_not_started_enterprise_learner', '/redirect/enterprise-learner-dashboard'],
+    ['embargo', '/redirect/embargo'],
     ['incorrect_active_enterprise', `/course/${courseId}/access-denied`],
     ['authentication_required', `/course/${courseId}/home`],
     ['enrollment_required', `/course/${courseId}/home`],
@@ -25,5 +26,10 @@ describe('getAccessDeniedRedirectUrl', () => {
 
   it.each(['authentication_required', 'enrollment_required', 'an_unknown_code'])('does not redirect %s from the outline', (errorCode) => {
     expect(getAccessDeniedRedirectUrl(courseId, 'outline', { errorCode })).toBeNull();
+  });
+
+  // No preview for a sanctions block: unlike enrollment_required, the outline redirects too.
+  it('redirects embargo from the outline', () => {
+    expect(getAccessDeniedRedirectUrl(courseId, 'outline', { errorCode: 'embargo' })).toBe('/redirect/embargo');
   });
 });

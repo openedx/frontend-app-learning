@@ -11,7 +11,7 @@ import {
 } from './constants';
 import discussionRedirectLoader from './course-home/discussion-tab/discussionRedirectLoader';
 import {
-  consentLoader, dashboardLoader, enterpriseLearnerDashboardLoader, homeLoader, surveyLoader,
+  consentLoader, dashboardLoader, embargoLoader, enterpriseLearnerDashboardLoader, homeLoader, surveyLoader,
 } from './courseware/redirectLoaders';
 import DecodePageRoute from './decode-page-route';
 import PathFixesProvider from './generic/path-fixes';
@@ -197,6 +197,7 @@ const redirectRoutes: RoleRouteObject[] = [
       { path: 'enterprise-learner-dashboard', loader: enterpriseLearnerDashboardLoader },
       { path: 'survey/:courseId', loader: surveyLoader },
       { path: 'consent', loader: consentLoader },
+      { path: 'embargo', loader: embargoLoader },
       { path: 'home/:courseId', loader: homeLoader },
     ],
   },
