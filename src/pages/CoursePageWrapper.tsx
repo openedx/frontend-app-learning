@@ -24,7 +24,7 @@ interface Props {
  * nowhere to go, as on the outline), it renders the tab. The query shares the tab's key, so it makes no request of
  * its own.
  */
-const CourseTabPage = ({
+const CoursePageWrapper = ({
   courseId, tabSlug, title, children,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -58,4 +58,4 @@ const CourseTabPage = ({
   );
 };
 
-export default CourseTabPage;
+export default CoursePageWrapper;
