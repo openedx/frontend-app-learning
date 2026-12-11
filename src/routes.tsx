@@ -8,6 +8,7 @@ import {
   coursewareRole,
   learningCourseRole,
   learningRole,
+  pathwayRole,
 } from './constants';
 import discussionRedirectLoader from './course-home/discussion-tab/discussionRedirectLoader';
 import {
@@ -177,6 +178,47 @@ const courseRoutes: RoleRouteObject[] = [
   },
 ];
 
+const pathwayRoutes: RoleRouteObject[] = [
+  {
+    id: 'org.openedx.frontend.route.learning.pathway',
+    path: 'pathway/:pathwayId',
+    handle: { roles: [pathwayRole] },
+    children: [
+      {
+        index: true,
+        element: null,
+        loader: () => {
+          throw new Response(null, { status: 404 });
+        },
+      },
+      {
+        id: 'org.openedx.frontend.route.learning.pathwayOutline',
+        path: 'outline',
+        async lazy() {
+          const module = await import(/* webpackChunkName: "learning-pathway" */ './pages/PathwayOutlinePage');
+          return { Component: module.default };
+        },
+      },
+      {
+        id: 'org.openedx.frontend.route.learning.pathwayProgress',
+        path: 'progress',
+        async lazy() {
+          const module = await import(/* webpackChunkName: "learning-pathway" */ './pages/PathwayProgressPage');
+          return { Component: module.default };
+        },
+      },
+      {
+        id: 'org.openedx.frontend.route.learning.pathwayAchievements',
+        path: 'achievements',
+        async lazy() {
+          const module = await import(/* webpackChunkName: "learning-pathway" */ './pages/PathwayAchievementsPage');
+          return { Component: module.default };
+        },
+      },
+    ],
+  },
+];
+
 const goalUnsubscribeRoutes: RoleRouteObject[] = [
   {
     id: 'org.openedx.frontend.route.learning.goalUnsubscribe',
@@ -228,6 +270,7 @@ const routes: RoleRouteObject[] = [
         element: <PathFixesProvider><Outlet /></PathFixesProvider>,
         children: [
           ...courseRoutes,
+          ...pathwayRoutes,
           ...goalUnsubscribeRoutes,
           ...redirectRoutes,
           ...preferencesUnsubscribeRoutes,
