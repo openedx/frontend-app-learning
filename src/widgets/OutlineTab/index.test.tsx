@@ -46,7 +46,7 @@ describe('OutlineTab on its own', () => {
 
     // The account activation modal can hide the page behind it from the accessibility tree.
     expect(await screen.findByRole('heading', { level: 1, hidden: true })).toHaveTextContent('Demonstration Course');
-    expect(await screen.findByRole('button', { name: 'Expand all', hidden: true })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Expand all sections', hidden: true })).toBeInTheDocument();
     expect(screen.getByText('Title of Section', { exact: false })).toBeInTheDocument();
     // The alerts load lazily.
     expect(await screen.findByTestId('private-course-alert')).toBeInTheDocument();

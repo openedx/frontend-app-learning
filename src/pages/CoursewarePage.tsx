@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 
 import { useMinimalCourseOutline } from '@src/courseware/data/apiHooks';
 import CoursewareTabSlot from '@src/slots/CoursewareTabSlot';
-import CourseTabPage from './CourseTabPage';
+import CoursePageWrapper from './CoursePageWrapper';
 import messages from './messages';
 
 interface Props {
@@ -39,9 +39,9 @@ const CoursewarePage = ({ isPreview }: Props) => {
   const { courseId, sequenceId, unitId } = useParams() as { courseId: string; sequenceId?: string; unitId?: string };
   const title = useCoursewareTitle(courseId, sequenceId);
   return (
-    <CourseTabPage courseId={courseId} tabSlug="courseware" title={title}>
+    <CoursePageWrapper courseId={courseId} tabSlug="courseware" title={title}>
       <CoursewareTabSlot courseId={courseId} sequenceId={sequenceId} unitId={unitId} isPreview={isPreview} />
-    </CourseTabPage>
+    </CoursePageWrapper>
   );
 };
 

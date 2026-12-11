@@ -7,10 +7,20 @@ export const progressTabCourseCompletionSlotId = 'org.openedx.frontend.slot.lear
 export interface ProgressTabCourseCompletionSlotProps {
   courseId: string;
   enableProgressGraph: boolean;
+  /**
+   * The Progress tab widget's own `targetUserId` prop, passed down: the ID of the learner whose progress the tab shows.
+   * Undefined when the tab was given none.
+   */
+  targetUserId?: string;
 }
 
-const ProgressTabCourseCompletionSlot = ({ courseId, enableProgressGraph }: ProgressTabCourseCompletionSlotProps) => (
-  <Slot id={progressTabCourseCompletionSlotId} courseId={courseId} enableProgressGraph={enableProgressGraph}>
+const ProgressTabCourseCompletionSlot = ({ courseId, enableProgressGraph, targetUserId }: ProgressTabCourseCompletionSlotProps) => (
+  <Slot
+    id={progressTabCourseCompletionSlotId}
+    courseId={courseId}
+    enableProgressGraph={enableProgressGraph}
+    targetUserId={targetUserId}
+  >
     {enableProgressGraph && <CourseCompletion />}
   </Slot>
 );
