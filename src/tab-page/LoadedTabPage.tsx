@@ -18,7 +18,7 @@ const LoadedTabPage = ({
   aboveMain = null,
   ownsMainLandmark = false,
   mainClassName,
-  children = null,
+  children,
 }: LoadedTabPageProps) => {
   const ContentWrapper = ownsMainLandmark ? 'div' : 'main';
 
