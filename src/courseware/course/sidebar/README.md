@@ -77,7 +77,7 @@ The package exports this type, and `SidebarAvailabilityContext`, the type of `is
 
 `isAvailable` is asked about the unit the learner is on. It receives `courseId`, `unitId` and `course`: the courseware, course home and outline metadata, merged, with every field optional, since the first check can run before the data arrives.
 
-There may be no unit: on a sequence URL that names none, `unitId` is `null`. A check must cope with that, usually by answering `false`, as the one below does.
+There may be no unit: on a sequence URL that names none, `unitId` is `undefined`. A check must cope with that, usually by answering `false`, as the one below does.
 
 `SidebarProvider` calls it while it renders, so it may call hooks. A widget that needs data of its own reads a query there, and answers `false` until the data is in:
 

@@ -10,10 +10,10 @@ interface Params {
   currentSidebar: string | null;
   setCurrentSidebar: (sidebarId: string | null) => void;
   courseId: string;
-  unitId: string | null;
+  unitId?: string;
   shouldDisplayFullScreen: boolean;
   hasUserToggledRef: MutableRefObject<boolean>;
-  courseOutlineSetByUnitRef: MutableRefObject<string | null>;
+  courseOutlineSetByUnitRef: MutableRefObject<string | undefined>;
 }
 
 /**

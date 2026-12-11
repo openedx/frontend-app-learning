@@ -10,7 +10,7 @@ export interface SidebarContextValue {
   shouldDisplaySidebarOpen: boolean;
   shouldDisplayFullScreen: boolean;
   courseId: string;
-  unitId: string | null;
+  unitId?: string;
   availableSidebarIds: string[];
 }
 

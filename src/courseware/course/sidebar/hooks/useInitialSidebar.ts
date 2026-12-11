@@ -7,7 +7,7 @@ import {
 
 interface Params {
   courseId: string;
-  unitId: string | null;
+  unitId?: string;
   shouldDisplayFullScreen: boolean;
   isInitiallySidebarOpen: boolean;
   getFirstAvailablePanel: () => string | null;

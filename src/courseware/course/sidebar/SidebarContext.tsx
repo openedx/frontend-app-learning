@@ -28,7 +28,7 @@ export { useSidebar, type SidebarContextValue } from './useSidebar';
 interface Props {
   courseId: string;
   // No unit on a sequence URL that names none.
-  unitId: string | null;
+  unitId?: string;
   children?: ReactNode;
 }
 
@@ -75,9 +75,9 @@ const SidebarStateProvider = ({
 
   // Track if user has manually toggled sidebar within current unit
   const hasUserToggledRef = useRef(false);
-  const previousUnitIdRef = useRef<string | null>(null); // Start null so first render triggers unit shift logic
+  const previousUnitIdRef = useRef<string>();
   // Track which unit set COURSE_OUTLINE (to prevent immediate switching)
-  const courseOutlineSetByUnitRef = useRef<string | null>(null);
+  const courseOutlineSetByUnitRef = useRef<string>();
   // Track if this is initial page load (to allow data loading switches)
   const isInitialLoadRef = useRef(true);
 

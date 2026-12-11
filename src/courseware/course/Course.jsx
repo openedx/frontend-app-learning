@@ -18,7 +18,7 @@ import Sequence from './sequence';
 const Course = ({
   courseId,
   sequenceId = null,
-  unitId = null,
+  unitId,
   nextSequenceHandler,
   previousSequenceHandler,
   unitNavigationHandler,

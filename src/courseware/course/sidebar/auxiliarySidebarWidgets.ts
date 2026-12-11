@@ -16,11 +16,11 @@ export const buildWidgetCourse = (
 ) => ({ ...coursewareMetadata, ...minimalCourseMetadata, ...courseHomeMeta });
 
 // What a widget's `isAvailable` is asked about: the unit the learner is on. Every field of `course` is optional,
-// since the first check can run before the data it reads has arrived. `unitId` is null on a sequence URL that names
-// no unit.
+// since the first check can run before the data it reads has arrived. `unitId` is absent on a sequence URL that
+// names no unit.
 export interface SidebarAvailabilityContext {
   courseId: string;
-  unitId: string | null;
+  unitId?: string;
   course: ReturnType<typeof buildWidgetCourse>;
 }
 

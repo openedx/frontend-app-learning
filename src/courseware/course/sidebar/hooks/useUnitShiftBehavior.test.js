@@ -21,8 +21,8 @@ function buildParams(overrides = {}) {
     shouldDisplayFullScreen: false,
     shouldDisplaySidebarOpen: true,
     hasUserToggledRef: { current: false },
-    previousUnitIdRef: { current: null }, // null → triggers unit shift on first render
-    courseOutlineSetByUnitRef: { current: null },
+    previousUnitIdRef: { current: undefined }, // no unit seen yet → triggers unit shift on first render
+    courseOutlineSetByUnitRef: { current: undefined },
     isInitialLoadRef: { current: false },
     ...overrides,
   };
@@ -65,10 +65,36 @@ describe('useUnitShiftBehavior', () => {
   });
 
   it('updates previousUnitIdRef to the current unitId after a unit change', () => {
-    const previousUnitIdRef = { current: null };
+    const previousUnitIdRef = { current: undefined };
     renderHook(() => useUnitShiftBehavior(buildParams({ previousUnitIdRef })));
 
     expect(previousUnitIdRef.current).toBe('unit-1');
+  });
+
+  describe('when the page loads with no unit, and one arrives later', () => {
+    it('waits for the unit before doing anything', () => {
+      const params = buildParams({ unitId: undefined, isInitialLoadRef: { current: true } });
+      renderHook(() => useUnitShiftBehavior(params));
+
+      expect(params.setCurrentSidebar).not.toHaveBeenCalled();
+      expect(setSidebarId).not.toHaveBeenCalled();
+      expect(params.isInitialLoadRef.current).toBe(true);
+    });
+
+    it('treats the unit that arrives as the initial load', () => {
+      const params = buildParams({
+        unitId: undefined,
+        currentSidebar: WIDGETS.COURSE_OUTLINE,
+        isInitialLoadRef: { current: true },
+      });
+      const { rerender } = renderHook((props) => useUnitShiftBehavior(props), { initialProps: params });
+      rerender({ ...params, unitId: 'unit-1' });
+
+      expect(params.previousUnitIdRef.current).toBe('unit-1');
+      expect(params.isInitialLoadRef.current).toBe(false);
+      // left unset, so useSidebarSync can still switch from the outline to a panel when its data arrives
+      expect(params.courseOutlineSetByUnitRef.current).toBeUndefined();
+    });
   });
 
   describe('when shouldDisplayFullScreen is false and the sidebar has not been closed by the user', () => {
@@ -95,7 +121,7 @@ describe('useUnitShiftBehavior', () => {
       });
 
       it('does not set courseOutlineSetByUnitRef on initial load', () => {
-        const courseOutlineSetByUnitRef = { current: null };
+        const courseOutlineSetByUnitRef = { current: undefined };
         const isInitialLoadRef = { current: true };
         const params = buildParams({
           currentSidebar: WIDGETS.COURSE_OUTLINE,
@@ -105,7 +131,7 @@ describe('useUnitShiftBehavior', () => {
         });
         renderHook(() => useUnitShiftBehavior(params));
 
-        expect(courseOutlineSetByUnitRef.current).toBeNull();
+        expect(courseOutlineSetByUnitRef.current).toBeUndefined();
       });
     });
 
@@ -188,7 +214,7 @@ describe('useUnitShiftBehavior', () => {
         });
         renderHook(() => useUnitShiftBehavior(params));
 
-        expect(courseOutlineSetByUnitRef.current).toBeNull();
+        expect(courseOutlineSetByUnitRef.current).toBeUndefined();
       });
     });
   });
