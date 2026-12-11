@@ -27,7 +27,7 @@ export const InfoStrip = ({ label, items, getMoreItemsLabel }: InfoStripProps) =
 
   return (
     <div className="info-strip bg-primary text-white small">
-      <Container fluid size="xl" className="d-flex align-items-center py-2">
+      <Container fluid size="xl" className="d-flex align-items-center">
         <span className="text-gray-200 flex-shrink-0 mr-3">
           {label}
         </span>

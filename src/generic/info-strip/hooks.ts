@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import type { InfoStripItem } from './types';
 
-// Width kept free after the last visible label for the "+N" popover trigger, including its
-// 0.75rem (12px) start margin
-const COUNTER_RESERVED_WIDTH = 86;
+// Width kept free after the last visible label for the "+N" popover trigger, including the
+// 0.75rem (12px) start margin and the 0.5rem (8px) start padding of its separator, and the
+// focus ring of the button after it
+const COUNTER_RESERVED_WIDTH = 96;
 
 /**
  * Splits the items into the ones that fit in the strip and the ones that go to the "+N"

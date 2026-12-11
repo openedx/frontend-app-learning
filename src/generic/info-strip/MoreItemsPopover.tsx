@@ -18,17 +18,19 @@ export const MoreItemsPopover = ({ items, label }: MoreItemsPopoverProps) => {
 
   return (
     <>
-      <Button
-        ref={setTarget}
-        variant="inverse-tertiary"
-        size="sm"
-        iconAfter={ArrowDropDown}
-        className="info-strip-trigger pl-2"
-        aria-label={label}
-        onClick={open}
-      >
-        <Badge pill variant="light">{items.length}</Badge>
-      </Button>
+      <span className="info-strip-more">
+        <Button
+          ref={setTarget}
+          variant="inverse-tertiary"
+          size="sm"
+          iconAfter={ArrowDropDown}
+          className="info-strip-trigger"
+          aria-label={label}
+          onClick={open}
+        >
+          <Badge pill variant="light">{items.length}</Badge>
+        </Button>
+      </span>
       <ModalPopup
         positionRef={target}
         isOpen={isOpen}
