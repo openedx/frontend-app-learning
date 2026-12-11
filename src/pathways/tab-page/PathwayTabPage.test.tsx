@@ -5,7 +5,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import { dataEngineering } from '../data/__fixtures__/pathways';
 import type { PathwayData } from '../data/types';
-import { TabPage } from './TabPage';
+import { PathwayTabPage } from './PathwayTabPage';
 
 const buildQuery = (query: Partial<UseQueryResult<PathwayData>>) => ({
   isPending: false,
@@ -18,18 +18,18 @@ const buildQuery = (query: Partial<UseQueryResult<PathwayData>>) => ({
 const renderComponent = (metadataQuery: UseQueryResult<PathwayData>) => render(
   <IntlProvider locale="en">
     <MemoryRouter>
-      <TabPage
+      <PathwayTabPage
         activeTabSlug="progress"
         pathwayId="pathway-1"
         pathwayStatus={{ metadataQuery }}
       >
         Tab content
-      </TabPage>
+      </PathwayTabPage>
     </MemoryRouter>
   </IntlProvider>,
 );
 
-describe('Pathway TabPage', () => {
+describe('PathwayTabPage', () => {
   it('shows the loading state while the pathway is loading', () => {
     renderComponent(buildQuery({ isPending: true }));
     expect(screen.getByText('Loading pathway page…')).toBeInTheDocument();

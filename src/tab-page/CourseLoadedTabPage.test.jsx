@@ -8,7 +8,7 @@ import { act, screen } from '@testing-library/react';
 import { useAlert } from '@src/generic/user-messages';
 import { createTestQueryClient, seedQueryData } from '@src/tests/queryClient';
 import { render } from '@src/tests/render';
-import LoadedTabPage from './LoadedTabPage';
+import CourseLoadedTabPage from './CourseLoadedTabPage';
 
 const Banner = () => <div role="alert">a masquerade banner</div>;
 const PageAlert = () => <div role="alert">a page alert</div>;
@@ -17,12 +17,12 @@ const PageAlert = () => <div role="alert">a page alert</div>;
 const WithAlerts = (props) => {
   useAlert(true, { code: 'banner', topic: 'instructor-toolbar-alerts' });
   useAlert(true, { code: 'pageAlert', topic: 'outline' });
-  return <LoadedTabPage masqueradeBanners={{ banner: Banner }} pageAlerts={{ pageAlert: PageAlert }} {...props} />;
+  return <CourseLoadedTabPage masqueradeBanners={{ banner: Banner }} pageAlerts={{ pageAlert: PageAlert }} {...props} />;
 };
 
-describe('Loaded Tab Page', () => {
+describe('Course Loaded Tab Page', () => {
   // No params provider: the frame needs none.
-  function renderWithMetadata(courseHomeMetadata, props = {}, { children = null, Component = LoadedTabPage } = {}) {
+  function renderWithMetadata(courseHomeMetadata, props = {}, { children = null, Component = CourseLoadedTabPage } = {}) {
     const queryClient = createTestQueryClient();
     seedQueryData(
       queryClient,
@@ -103,13 +103,13 @@ describe('Loaded Tab Page', () => {
 
     render(
       <QueryClientProvider client={createTestQueryClient()}>
-        <LoadedTabPage courseId="course-v1:edX+DemoX+Demo_Course" />
+        <CourseLoadedTabPage courseId="course-v1:edX+DemoX+Demo_Course" />
       </QueryClientProvider>,
     );
 
     expect(getLoggingService().logError).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'LoadedTabPage rendered without course metadata for course-v1:edX+DemoX+Demo_Course',
+        message: 'CourseLoadedTabPage rendered without course metadata for course-v1:edX+DemoX+Demo_Course',
       }),
       expect.anything(),
     );
@@ -121,7 +121,7 @@ describe('Loaded Tab Page', () => {
     it('does not render a <main> wrapper when the content owns its <main> landmark', () => {
       renderWithMetadata(Factory.build('courseHomeMetadata'), { ownsMainLandmark: true });
 
-      // No <main> is emitted from LoadedTabPage: the courseware Sequence provides it.
+      // No <main> is emitted from CourseLoadedTabPage: the courseware Sequence provides it.
       expect(document.querySelector('main')).not.toBeInTheDocument();
     });
 

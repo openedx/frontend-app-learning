@@ -10,7 +10,7 @@ import {
   useSequenceMetadata,
 } from './data/apiHooks';
 import CoursewareRedirects from './CoursewareRedirects';
-import { TabPage } from '../tab-page';
+import { CourseTabPage } from '../tab-page';
 import { CourseParamsProvider } from '../generic/course-params';
 import LearningWidgetProviders from '../generic/LearningWidgetProviders';
 import ProductTours from '../product-tours/ProductTours';
@@ -78,7 +78,7 @@ const CoursewareContent = ({
   return (
     <>
       <CoursewareRedirects />
-      <TabPage
+      <CourseTabPage
         courseId={courseId}
         courseStatus={{ metadataQuery: courseHomeMetaQuery, tabDataQuery: coursewareMetadataQuery }}
         // The <main> landmark is the sequence's, so the sidebars stay outside it.
@@ -101,7 +101,7 @@ const CoursewareContent = ({
           previousSequenceHandler={handlePreviousSequenceClick}
           unitNavigationHandler={handleUnitNavigationClick}
         />
-      </TabPage>
+      </CourseTabPage>
     </>
   );
 };

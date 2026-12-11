@@ -2,12 +2,12 @@ import React from 'react';
 import { screen } from '@testing-library/react';
 
 import { render } from '@src/tests/render';
-import { TabPage } from './index';
+import { CourseTabPage } from './index';
 import { useToast } from '../generic/ToastContext';
 
-// We should not test `LoadedTabPage` page here, as `TabPage` is used only for passing `passthroughProps`.
-jest.mock('./LoadedTabPage', () => function LoadedTabPage() {
-  return <div data-testid="LoadedTabPage" />;
+// We should not test `CourseLoadedTabPage` here, as `CourseTabPage` is used only for passing `passthroughProps`.
+jest.mock('./CourseLoadedTabPage', () => function CourseLoadedTabPage() {
+  return <div data-testid="CourseLoadedTabPage" />;
 });
 
 jest.mock('../generic/ToastContext', () => ({
@@ -22,7 +22,7 @@ const mockUseToast = (overrides = {}) => useToast.mockReturnValue({
   ...overrides,
 });
 
-describe('Tab Page', () => {
+describe('Course Tab Page', () => {
   const metaWithAccess = { data: { courseAccess: { hasAccess: true } } };
   const mockData = {
     courseId: 'test-course',
@@ -38,25 +38,25 @@ describe('Tab Page', () => {
       toastContent: { message: 'test-toast-header', action: { label: 'test-toast-body', href: 'test-toast-link' } },
       isToastOpen: true,
     });
-    render(<TabPage {...mockData} />, { wrapWithRouter: true });
+    render(<CourseTabPage {...mockData} />, { wrapWithRouter: true });
     expect(screen.getByText('test-toast-header')).toBeInTheDocument();
     expect(screen.getByText('test-toast-body')).toBeInTheDocument();
   });
 
-  it('displays Loaded Tab Page', () => {
-    render(<TabPage {...mockData} />, { wrapWithRouter: true });
-    expect(screen.getByTestId('LoadedTabPage')).toBeInTheDocument();
+  it('displays Course Loaded Tab Page', () => {
+    render(<CourseTabPage {...mockData} />, { wrapWithRouter: true });
+    expect(screen.getByTestId('CourseLoadedTabPage')).toBeInTheDocument();
   });
 
-  it('renders the content passed for above the page before the Loaded Tab Page', () => {
-    render(<TabPage {...mockData} aboveContent={<div data-testid="above" />} />, { wrapWithRouter: true });
-    expect(screen.getByTestId('above').compareDocumentPosition(screen.getByTestId('LoadedTabPage')))
+  it('renders the content passed for above the page before the Course Loaded Tab Page', () => {
+    render(<CourseTabPage {...mockData} aboveContent={<div data-testid="above" />} />, { wrapWithRouter: true });
+    expect(screen.getByTestId('above').compareDocumentPosition(screen.getByTestId('CourseLoadedTabPage')))
       .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('does not render the content passed for above the page while loading', () => {
     render(
-      <TabPage
+      <CourseTabPage
         {...mockData}
         courseStatus={{ metadataQuery: { isPending: true } }}
         aboveContent={<div data-testid="above" />}
@@ -67,17 +67,17 @@ describe('Tab Page', () => {
   });
 
   describe('React Query courseStatus', () => {
-    it('renders the Loaded Tab Page when both queries resolve with access', () => {
+    it('renders the Course Loaded Tab Page when both queries resolve with access', () => {
       render(
-        <TabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: {} }} />,
+        <CourseTabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: {} }} />,
         { wrapWithRouter: true },
       );
-      expect(screen.getByTestId('LoadedTabPage')).toBeInTheDocument();
+      expect(screen.getByTestId('CourseLoadedTabPage')).toBeInTheDocument();
     });
 
     it('displays loading while the metadata query is loading', () => {
       render(
-        <TabPage {...mockData} courseStatus={{ metadataQuery: { isPending: true }, tabDataQuery: {} }} />,
+        <CourseTabPage {...mockData} courseStatus={{ metadataQuery: { isPending: true }, tabDataQuery: {} }} />,
         { wrapWithRouter: true },
       );
       expect(screen.getByText('Loading course page…')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('Tab Page', () => {
 
     it('displays loading while the tab-data query is loading', () => {
       render(
-        <TabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: { isPending: true } }} />,
+        <CourseTabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: { isPending: true } }} />,
         { wrapWithRouter: true },
       );
       expect(screen.getByText('Loading course page…')).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe('Tab Page', () => {
 
     it('displays the error message when the metadata query fails', () => {
       render(
-        <TabPage {...mockData} courseStatus={{ metadataQuery: { isError: true }, tabDataQuery: {} }} />,
+        <CourseTabPage {...mockData} courseStatus={{ metadataQuery: { isError: true }, tabDataQuery: {} }} />,
         { wrapWithRouter: true },
       );
       expect(screen.getByText('There was an error loading this course.')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('Tab Page', () => {
 
     it('displays the error message when the tab-data query fails', () => {
       render(
-        <TabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: { isError: true } }} />,
+        <CourseTabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: { isError: true } }} />,
         { wrapWithRouter: true },
       );
       expect(screen.getByText('There was an error loading this course.')).toBeInTheDocument();
@@ -113,17 +113,17 @@ describe('Tab Page', () => {
         error: { response: { status: 403, data: { detail } } },
       });
 
-      it('renders the Loaded Tab Page when every tab-data query resolves', () => {
+      it('renders the Course Loaded Tab Page when every tab-data query resolves', () => {
         render(
-          <TabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQueries: [{}, {}] }} />,
+          <CourseTabPage {...mockData} courseStatus={{ metadataQuery: metaWithAccess, tabDataQueries: [{}, {}] }} />,
           { wrapWithRouter: true },
         );
-        expect(screen.getByTestId('LoadedTabPage')).toBeInTheDocument();
+        expect(screen.getByTestId('CourseLoadedTabPage')).toBeInTheDocument();
       });
 
       it('displays loading while any tab-data query is loading', () => {
         render(
-          <TabPage
+          <CourseTabPage
             {...mockData}
             courseStatus={{ metadataQuery: metaWithAccess, tabDataQueries: [{}, { isPending: true }] }}
           />,
@@ -134,7 +134,7 @@ describe('Tab Page', () => {
 
       it('displays the 403 detail of every failed tab-data query', () => {
         render(
-          <TabPage
+          <CourseTabPage
             {...mockData}
             courseStatus={{
               metadataQuery: metaWithAccess,
@@ -149,7 +149,7 @@ describe('Tab Page', () => {
 
       it('displays a detail shared by several failed tab-data queries once', () => {
         render(
-          <TabPage
+          <CourseTabPage
             {...mockData}
             courseStatus={{
               metadataQuery: metaWithAccess,
@@ -164,20 +164,20 @@ describe('Tab Page', () => {
 
     it('renders no tab content when courseId is missing', () => {
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseId={undefined}
           courseStatus={{ metadataQuery: metaWithAccess, tabDataQuery: {} }}
         />,
         { wrapWithRouter: true },
       );
-      expect(screen.queryByTestId('LoadedTabPage')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('CourseLoadedTabPage')).not.toBeInTheDocument();
     });
 
     it('displays the 403 detail from the metadata query error', () => {
       const detail = 'This course is not currently accessible to you.';
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{
             metadataQuery: {
@@ -196,7 +196,7 @@ describe('Tab Page', () => {
     it('displays the 403 detail from the tab-data query error', () => {
       const detail = 'Progress data is not available for this learner.';
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{
             metadataQuery: metaWithAccess,
@@ -214,7 +214,7 @@ describe('Tab Page', () => {
 
     it('displays the generic message for a non-403 metadata error', () => {
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{
             metadataQuery: { isError: true, error: { response: { status: 500 } } },
@@ -228,7 +228,7 @@ describe('Tab Page', () => {
 
     it('displays the generic message for a 403 without a body', () => {
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{
             metadataQuery: { isError: true, error: { response: { status: 403 } } },
@@ -242,7 +242,7 @@ describe('Tab Page', () => {
 
     it('shows loading when access is denied but the tab-data query is still pending', () => {
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{
             metadataQuery: { data: { courseAccess: { hasAccess: false } } },
@@ -252,13 +252,13 @@ describe('Tab Page', () => {
         { wrapWithRouter: true },
       );
       expect(screen.getByText('Loading course page…')).toBeInTheDocument();
-      expect(screen.queryByTestId('LoadedTabPage')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('CourseLoadedTabPage')).not.toBeInTheDocument();
     });
 
     // The route page redirects a denied learner; the frame renders nothing for them meanwhile.
     it('renders nothing for a denied learner', () => {
       const { container } = render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           courseStatus={{ metadataQuery: { data: { courseAccess: { hasAccess: false } } }, tabDataQuery: {} }}
           aboveContent={<div data-testid="above" />}
@@ -270,7 +270,7 @@ describe('Tab Page', () => {
 
     it('renders the tab content for a denied learner when the tab shows itself to them, even if its data failed', () => {
       render(
-        <TabPage
+        <CourseTabPage
           {...mockData}
           showWhenDenied
           courseStatus={{
@@ -280,7 +280,7 @@ describe('Tab Page', () => {
         />,
         { wrapWithRouter: true },
       );
-      expect(screen.getByTestId('LoadedTabPage')).toBeInTheDocument();
+      expect(screen.getByTestId('CourseLoadedTabPage')).toBeInTheDocument();
       expect(screen.queryByText('There was an error loading this course.')).not.toBeInTheDocument();
     });
   });

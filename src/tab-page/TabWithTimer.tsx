@@ -2,17 +2,17 @@ import { OuterExamTimer } from '@edx/frontend-lib-special-exams';
 
 import SpecialExamsProvider from '@src/generic/special-exams/SpecialExamsProvider';
 
-import TabPage, { type TabPageProps } from './TabPage';
+import CourseTabPage, { type CourseTabPageProps } from './CourseTabPage';
 
-const TabWithTimer = ({ courseId, children, ...rest }: TabPageProps) => (
-  <TabPage courseId={courseId} {...rest}>
+const TabWithTimer = ({ courseId, children, ...rest }: CourseTabPageProps) => (
+  <CourseTabPage courseId={courseId} {...rest}>
     {courseId && (
       <SpecialExamsProvider>
         <OuterExamTimer courseId={courseId} />
       </SpecialExamsProvider>
     )}
     {children}
-  </TabPage>
+  </CourseTabPage>
 );
 
 export default TabWithTimer;

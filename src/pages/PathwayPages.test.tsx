@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import { usePathway } from '@src/pathways/data/apiHooks';
-import { TabPage } from '@src/pathways/tab-page/TabPage';
+import { PathwayTabPage } from '@src/pathways/tab-page/PathwayTabPage';
 import PathwayAchievementsPage from './PathwayAchievementsPage';
 import PathwayOutlinePage from './PathwayOutlinePage';
 import PathwayProgressPage from './PathwayProgressPage';
@@ -11,13 +11,13 @@ jest.mock('@src/pathways/data/apiHooks', () => ({
   usePathway: jest.fn(),
 }));
 
-jest.mock('@src/pathways/tab-page/TabPage', () => ({
-  TabPage: jest.fn(({ children }) => <div>{children}</div>),
+jest.mock('@src/pathways/tab-page/PathwayTabPage', () => ({
+  PathwayTabPage: jest.fn(({ children }) => <div>{children}</div>),
 }));
 
 const metadataQuery = { data: undefined };
 
-// The pathway pages render their content inside the pathway TabPage
+// The pathway pages render their content inside the PathwayTabPage
 describe.each([
   { Page: PathwayOutlinePage, activeTabSlug: 'outline', content: 'Outline' },
   { Page: PathwayProgressPage, activeTabSlug: 'progress', content: 'Progress' },
@@ -38,7 +38,7 @@ describe.each([
     );
 
     expect(usePathway).toHaveBeenCalledWith('pathway-1');
-    expect(TabPage).toHaveBeenCalledWith(
+    expect(PathwayTabPage).toHaveBeenCalledWith(
       expect.objectContaining({ activeTabSlug, pathwayId: 'pathway-1', pathwayStatus: { metadataQuery } }),
       expect.anything(),
     );
