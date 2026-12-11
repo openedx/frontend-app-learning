@@ -5,12 +5,13 @@ import { screen } from '@testing-library/react';
 import { type ReactElement } from 'react';
 
 import {
-  appId, dashboardRole, learningCourseRole, learningRole,
+  appId, dashboardRole, learningCourseRole, learningRole, pathwayRole,
 } from '@src/constants';
 import { render } from '@src/tests/render';
 
 import CourseInfo from './CourseInfo';
-import learningHeaderApp, { courseInfoWidgetId, dashboardLinkWidgetId } from './app';
+import PathwayInfo from './PathwayInfo';
+import learningHeaderApp, { courseInfoWidgetId, dashboardLinkWidgetId, pathwayInfoWidgetId } from './app';
 
 const siteConfig = getSiteConfig();
 
@@ -32,6 +33,16 @@ describe('learningHeaderApp', () => {
       op: WidgetOperationTypes.APPEND,
       component: CourseInfo,
       condition: { active: [learningCourseRole] },
+    });
+  });
+
+  it('appends the pathway info widget to the primary links on pathway routes', () => {
+    expect(operation(pathwayInfoWidgetId)).toEqual({
+      slotId: 'org.openedx.frontend.slot.header.primaryLinks.v1',
+      id: pathwayInfoWidgetId,
+      op: WidgetOperationTypes.APPEND,
+      component: PathwayInfo,
+      condition: { active: [pathwayRole] },
     });
   });
 

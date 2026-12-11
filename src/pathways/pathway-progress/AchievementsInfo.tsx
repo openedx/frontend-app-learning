@@ -1,0 +1,42 @@
+import { Link } from 'react-router-dom';
+
+import { FormattedMessage } from '@openedx/frontend-base';
+import { Button } from '@openedx/paragon';
+
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
+import messages from './messages';
+
+export interface AchievementsInfoProps {
+  pathwayId: string;
+  categoryLabel: string;
+  hasAchievements: boolean;
+}
+
+export const AchievementsInfo = ({ pathwayId, categoryLabel, hasAchievements }: AchievementsInfoProps) => {
+  const title = hasAchievements ? messages.achievementsInfoTitle : messages.achievementsInfoEmptyTitle;
+  const description = hasAchievements
+    ? messages.achievementsInfoDescription
+    : messages.achievementsInfoEmptyDescription;
+
+  return (
+    <section className="bg-light-200 rounded raised-card p-4">
+      <p className="h4">
+        <FormattedMessage {...title} />
+      </p>
+      <p className="small">
+        <FormattedMessage {...description} values={{ categoryLabel }} />
+      </p>
+      {hasAchievements && (
+        <Button
+          as={Link}
+          to={getPathwayTabUrl(pathwayId, PATHWAY_TAB_SLUGS.ACHIEVEMENTS)}
+          variant="outline-primary"
+          className="w-100"
+        >
+          <FormattedMessage {...messages.achievementsInfoButton} />
+        </Button>
+      )}
+    </section>
+  );
+};

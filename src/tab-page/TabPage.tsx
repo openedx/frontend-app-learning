@@ -1,9 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { useIntl } from '@openedx/frontend-base';
-import type { UseQueryResult } from '@tanstack/react-query';
 
 import { Toast } from '@openedx/paragon';
-import { getErrorDetail } from '@src/data/http-error';
 import PageLoading from '../generic/PageLoading';
 import type { CourseHomeMeta } from '../course-home/data/api';
 import { useToast } from '../generic/ToastContext';
@@ -11,15 +9,9 @@ import { useToast } from '../generic/ToastContext';
 import genericMessages from '../generic/messages';
 import messages from './messages';
 import LoadedTabPage, { type FrameContentProps } from './LoadedTabPage';
+import { deriveView, type TabStatus } from './utils';
 
-// A tab hands TabPage its metadata + tab-data queries and lets TabPage derive the view; a tab
-// whose data comes from more than one query passes them as `tabDataQueries`.
-export type CourseStatus = {
-  metadataQuery: UseQueryResult<CourseHomeMeta>;
-} & (
-  | { tabDataQuery?: UseQueryResult; tabDataQueries?: never }
-  | { tabDataQuery?: never; tabDataQueries: UseQueryResult[] }
-);
+export type CourseStatus = TabStatus<CourseHomeMeta>;
 
 export interface TabPageProps extends FrameContentProps {
   courseId?: string;
@@ -33,46 +25,6 @@ export interface TabPageProps extends FrameContentProps {
   children?: ReactNode;
 }
 
-interface TabView {
-  isLoading: boolean;
-  isError: boolean;
-  isDenied: boolean;
-  errorDetails?: string[];
-}
-
-const getErrorDetails = (queries: { error: unknown }[]): string[] => {
-  const details = queries.flatMap((query) => getErrorDetail(query.error) || []);
-  return [...new Set(details)];
-};
-
-const deriveView = (courseStatus: CourseStatus): TabView => {
-  const view = { isLoading: false, isError: false, isDenied: false };
-
-  // Access is read from the metadata query, resolved before tabData is considered.
-  const {
-    metadataQuery,
-    tabDataQuery,
-    tabDataQueries = tabDataQuery ? [tabDataQuery] : [],
-  } = courseStatus;
-  if (metadataQuery.isError) {
-    return { ...view, isError: true, errorDetails: getErrorDetails([metadataQuery]) };
-  }
-  if (metadataQuery.isPending) {
-    return { ...view, isLoading: true };
-  }
-  if (tabDataQueries.some((query) => query.isPending)) {
-    return { ...view, isLoading: true };
-  }
-  if (!metadataQuery.data?.courseAccess?.hasAccess) {
-    return { ...view, isDenied: true };
-  }
-  const failedQueries = tabDataQueries.filter((query) => query.isError);
-  if (failedQueries.length > 0) {
-    return { ...view, isError: true, errorDetails: getErrorDetails(failedQueries) };
-  }
-  return view;
-};
-
 const TabPage = ({
   courseId,
   courseStatus,
@@ -85,8 +37,8 @@ const TabPage = ({
   const { toastContent, isToastOpen, closeToast } = useToast();
 
   const {
-    isLoading, isError, isDenied, errorDetails,
-  } = deriveView(courseStatus);
+    isPending, isError, isDenied, errorDetails,
+  } = deriveView(courseStatus, (metadata) => !!metadata.courseAccess?.hasAccess);
 
   // The tab can see the course metadata before the page above it does, so a denied learner may reach the frame
   // before the page has redirected them: render nothing for them, as the redirect did here before.
@@ -96,7 +48,7 @@ const TabPage = ({
 
   // The page renders once metadata resolves without error, and for a denied learner (a failed tab-data query
   // notwithstanding) when the tab shows itself to them.
-  const shouldRenderContent = !isLoading && !isError;
+  const shouldRenderContent = !isPending && !isError;
 
   const renderToast = () => (
     <Toast
@@ -137,7 +89,7 @@ const TabPage = ({
     <>
       {shouldRenderContent && renderToast()}
       {shouldRenderContent && aboveContent}
-      {isLoading && renderLoading()}
+      {isPending && renderLoading()}
       {shouldRenderContent && renderLoadedTabPage()}
       {isError && renderError()}
     </>
