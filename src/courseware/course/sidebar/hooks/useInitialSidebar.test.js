@@ -17,6 +17,7 @@ const courseId = 'course-123';
 function buildParams(overrides = {}) {
   return {
     courseId,
+    unitId: 'unit-1',
     shouldDisplayFullScreen: false,
     isInitiallySidebarOpen: true,
     getFirstAvailablePanel: jest.fn(() => 'DISCUSSIONS'),
@@ -115,6 +116,24 @@ describe('useInitialSidebar', () => {
           expect(result.current).toBe(WIDGETS.COURSE_OUTLINE);
         });
       });
+    });
+
+    it('reads storage again on a new unit, though nothing else changed', () => {
+      // The same function on both units, as the provider hands it on while the available widgets stay the same.
+      const getFirstAvailablePanel = jest.fn(() => 'NOTES');
+      const { result, rerender } = renderHook(
+        ({ unitId }) => useInitialSidebar(buildParams({ unitId, getFirstAvailablePanel })),
+        { initialProps: { unitId: 'unit-1' } },
+      );
+      expect(result.current).toBe(WIDGETS.COURSE_OUTLINE);
+
+      // The learner opens the widget on the first unit, which stores it.
+      getSidebarId.mockReturnValue('NOTES');
+      rerender({ unitId: 'unit-1' });
+      expect(result.current).toBe(WIDGETS.COURSE_OUTLINE);
+
+      rerender({ unitId: 'unit-2' });
+      expect(result.current).toBe('NOTES');
     });
   });
 });

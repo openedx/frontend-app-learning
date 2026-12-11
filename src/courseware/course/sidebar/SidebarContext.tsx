@@ -5,11 +5,9 @@ import {
 import { useSearchParams } from 'react-router-dom';
 
 import { useCourseHomeMeta } from '@src/course-home/data/apiHooks';
-import {
-  useCoursewareMetadata, useDiscussionTopic, useMinimalCourseOutline,
-} from '@src/courseware/data/apiHooks';
+import { useCoursewareMetadata, useMinimalCourseOutline } from '@src/courseware/data/apiHooks';
 
-import { buildWidgetCourse, useAuxiliarySidebarWidgets } from './auxiliarySidebarWidgets';
+import { buildWidgetCourse, useAuxiliarySidebarWidgets, type SidebarWidget } from './auxiliarySidebarWidgets';
 import {
   setSidebarId,
   setSidebarClosedByUser,
@@ -29,52 +27,45 @@ export { useSidebar, type SidebarContextValue } from './useSidebar';
 
 interface Props {
   courseId: string;
-  unitId: string;
+  // No unit on a sequence URL that names none.
+  unitId?: string;
   children?: ReactNode;
 }
 
-// The sidebar widgets come from the auxiliary sidebar slot: its panels, and the options set on them.
-export const SidebarProvider = ({
+// The sidebar's state, for one list of sidebar widgets: SidebarProvider mounts it anew for each list.
+const SidebarStateProvider = ({
+  widgets,
   courseId,
   unitId,
   children,
-}: Props) => {
-  const widgets = useAuxiliarySidebarWidgets();
+}: Props & { widgets: SidebarWidget[] }) => {
   const courseHomeMeta = useCourseHomeMeta(courseId, { enabled: false }).data;
   const coursewareMetadata = useCoursewareMetadata(courseId, { enabled: false }).data;
   const minimalCourseMetadata = useMinimalCourseOutline(courseId, { enabled: false }).data?.courses[courseId];
-  const unit = useDiscussionTopic(courseId, unitId).data;
+  const course = useMemo(
+    () => buildWidgetCourse(coursewareMetadata, minimalCourseMetadata, courseHomeMeta),
+    [coursewareMetadata, minimalCourseMetadata, courseHomeMeta],
+  );
   const width = useWindowSize().width ?? window.innerWidth;
   const shouldDisplayFullScreen = width < breakpoints.extraLarge.minWidth!;
   const shouldDisplaySidebarOpen = width > breakpoints.extraLarge.minWidth!;
   const [searchParams] = useSearchParams();
   const isInitiallySidebarOpen = shouldDisplaySidebarOpen || searchParams.get('sidebar') === 'true';
 
-  // Helper to get available widgets based on current context
-  const getAvailableWidgets = useCallback(() => {
-    const context = {
-      courseId,
-      unitId,
-      course: buildWidgetCourse(coursewareMetadata, minimalCourseMetadata, courseHomeMeta),
-      unit,
-    };
-    return widgets.filter(widget => {
-      if (widget.isAvailable) {
-        return widget.isAvailable(context);
-      }
-      return true; // If no isAvailable function, widget is always available
-    });
-  }, [widgets, courseId, unitId, coursewareMetadata, minimalCourseMetadata, courseHomeMeta, unit]);
+  // Every widget's check, in the slot's order, on every render and never behind a condition: a check may call hooks.
+  // A widget with no check is always available. The checks run here, outside the widgets' own providers.
+  const available = widgets.map(({ isAvailable }) => (isAvailable ? isAvailable({ courseId, unitId, course }) : true));
+  const availableKey = JSON.stringify(widgets.filter((_, index) => available[index]).map(({ id }) => id));
+  // The same list until a widget becomes available or stops being so, so the behavior hooks only react to that.
+  const availableSidebarIds = useMemo<string[]>(() => JSON.parse(availableKey), [availableKey]);
 
-  // Helper to get the first available panel, in the order of the auxiliary sidebar slot
-  const getFirstAvailablePanel = useCallback(() => {
-    const availableWidgets = getAvailableWidgets();
-    return availableWidgets[0]?.id || null;
-  }, [getAvailableWidgets]);
+  // The first available panel, in the order of the auxiliary sidebar slot
+  const getFirstAvailablePanel = useCallback(() => availableSidebarIds[0] ?? null, [availableSidebarIds]);
 
   // Calculate initial sidebar: the first available panel, else the stored one, else the course outline
   const initialSidebar = useInitialSidebar({
     courseId,
+    unitId,
     shouldDisplayFullScreen,
     isInitiallySidebarOpen,
     getFirstAvailablePanel,
@@ -84,9 +75,9 @@ export const SidebarProvider = ({
 
   // Track if user has manually toggled sidebar within current unit
   const hasUserToggledRef = useRef(false);
-  const previousUnitIdRef = useRef<string | null>(null); // Start null so first render triggers unit shift logic
+  const previousUnitIdRef = useRef<string>();
   // Track which unit set COURSE_OUTLINE (to prevent immediate switching)
-  const courseOutlineSetByUnitRef = useRef<string | null>(null);
+  const courseOutlineSetByUnitRef = useRef<string>();
   // Track if this is initial page load (to allow data loading switches)
   const isInitialLoadRef = useRef(true);
 
@@ -126,11 +117,6 @@ export const SidebarProvider = ({
     hasUserToggledRef,
   });
 
-  const availableSidebarIds = useMemo(
-    () => getAvailableWidgets().map(w => w.id),
-    [getAvailableWidgets],
-  );
-
   const toggleSidebar = useCallback((sidebarId: string | null) => {
     // Mark that user has manually interacted with sidebar
     hasUserToggledRef.current = true;
@@ -168,5 +154,19 @@ export const SidebarProvider = ({
     <SidebarContext.Provider value={contextValue}>
       {renderWithWidgetProviders(children)}
     </SidebarContext.Provider>
+  );
+};
+
+/*
+ * The sidebar widgets come from the auxiliary sidebar slot: its panels, and the options set on them. The state is
+ * mounted under the list's key, so a new list (a site's condition on a panel changed while the page was up) starts it
+ * over, with the new list's availability checks: within one mount, their hooks are always called in the same order.
+ */
+export const SidebarProvider = ({ courseId, unitId, children }: Props) => {
+  const { widgets, key } = useAuxiliarySidebarWidgets();
+  return (
+    <SidebarStateProvider key={key} widgets={widgets} courseId={courseId} unitId={unitId}>
+      {children}
+    </SidebarStateProvider>
   );
 };

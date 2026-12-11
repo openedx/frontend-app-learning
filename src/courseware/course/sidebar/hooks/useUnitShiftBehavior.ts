@@ -6,7 +6,7 @@ import {
 } from '../utils/storage';
 
 interface Params {
-  unitId: string;
+  unitId?: string;
   currentSidebar: string | null;
   setCurrentSidebar: (sidebarId: string | null) => void;
   getFirstAvailablePanel: () => string | null;
@@ -14,8 +14,8 @@ interface Params {
   shouldDisplayFullScreen: boolean;
   shouldDisplaySidebarOpen: boolean;
   hasUserToggledRef: MutableRefObject<boolean>;
-  previousUnitIdRef: MutableRefObject<string | null>;
-  courseOutlineSetByUnitRef: MutableRefObject<string | null>;
+  previousUnitIdRef: MutableRefObject<string | undefined>;
+  courseOutlineSetByUnitRef: MutableRefObject<string | undefined>;
   isInitialLoadRef: MutableRefObject<boolean>;
 }
 
@@ -70,7 +70,7 @@ export function useUnitShiftBehavior({
 
       // CASE 1: COURSE_OUTLINE currently open — keep it open across unit nav
       if (currentSidebar === WIDGETS.COURSE_OUTLINE) {
-        courseOutlineSetByUnitRef.current = wasInitialLoad ? null : unitId;
+        courseOutlineSetByUnitRef.current = wasInitialLoad ? undefined : unitId;
         return;
       }
 
@@ -88,17 +88,17 @@ export function useUnitShiftBehavior({
           setCurrentSidebar(WIDGETS.COURSE_OUTLINE);
           setSidebarId(courseId, WIDGETS.COURSE_OUTLINE);
           // Only set flag on subsequent navigations, not initial load
-          courseOutlineSetByUnitRef.current = wasInitialLoad ? null : unitId;
+          courseOutlineSetByUnitRef.current = wasInitialLoad ? undefined : unitId;
         } else {
           setCurrentSidebar(null);
-          courseOutlineSetByUnitRef.current = null;
+          courseOutlineSetByUnitRef.current = undefined;
         }
         return;
       }
 
       // CASE 3: RIGHT panels ARE available
       if (currentSidebar) {
-        courseOutlineSetByUnitRef.current = null; // RIGHT panel current, no outline auto-set
+        courseOutlineSetByUnitRef.current = undefined; // RIGHT panel current, no outline auto-set
         // The first available panel, in the slot's order, takes over from a later one, and from one that is no
         // longer available. The first one itself stays as it is.
         if (currentSidebar !== firstAvailable) {
@@ -111,7 +111,7 @@ export function useUnitShiftBehavior({
         // a RIGHT panel.
         setCurrentSidebar(WIDGETS.COURSE_OUTLINE);
         setSidebarId(courseId, WIDGETS.COURSE_OUTLINE);
-        courseOutlineSetByUnitRef.current = wasInitialLoad ? null : unitId;
+        courseOutlineSetByUnitRef.current = wasInitialLoad ? undefined : unitId;
       }
       // currentSidebar=null on a narrow viewport: preserve null.
     }

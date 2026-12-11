@@ -81,18 +81,6 @@ export async function sendActivationEmail() {
   return data;
 }
 
-export async function getCourseDiscussionConfig(courseId) {
-  const url = `${getSiteConfig().lmsBaseUrl}/api/discussion/v1/courses/${courseId}`;
-  const { data } = await getAuthenticatedHttpClient().get(url);
-  return data;
-}
-
-export async function getCourseTopics(courseId) {
-  const { data } = await getAuthenticatedHttpClient()
-    .get(`${getSiteConfig().lmsBaseUrl}/api/discussion/v2/course_topics/${courseId}`);
-  return camelCaseObject(data);
-}
-
 /**
  * Get course outline structure for the courseware navigation sidebar.
  * @param {string} courseId - The unique identifier for the course.

@@ -21,7 +21,7 @@ function buildParams(overrides = {}) {
     unitId,
     shouldDisplayFullScreen: false,
     hasUserToggledRef: { current: false },
-    courseOutlineSetByUnitRef: { current: null },
+    courseOutlineSetByUnitRef: { current: undefined },
     ...overrides,
   };
 }
