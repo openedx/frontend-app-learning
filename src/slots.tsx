@@ -1,5 +1,6 @@
 import { SlotOperation } from '@openedx/frontend-base';
 
+import { courseInfoStripApp } from './widgets/CourseInfoStrip';
 import { coursewareSearchApp } from './widgets/CoursewareSearch';
 import { coursewareTabApp } from './widgets/CoursewareTab';
 import { datesTabApp } from './widgets/DatesTab';
@@ -11,6 +12,7 @@ import { progressTabApp } from './widgets/ProgressTab';
 
 const slots: SlotOperation[] = [
   ...(learningHeaderApp.slots ?? []),
+  ...(courseInfoStripApp.slots ?? []),
   ...(coursewareSearchApp.slots ?? []),
   ...(discussionsSidebarApp.slots ?? []),
   ...(outlineTabApp.slots ?? []),
