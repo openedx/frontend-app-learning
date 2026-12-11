@@ -58,7 +58,7 @@
     "url": "https://github.com/openedx/frontend-app-learning/issues"
   },
   "dependencies": {
-    "@edx/frontend-lib-special-exams": "^5.0.0",
+    "@edx/frontend-lib-special-exams": "^5.0.0 || 0.0.0-dev",
     "@edx/openedx-atlas": "^0.7.0",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-brands-svg-icons": "^5.15.4",
