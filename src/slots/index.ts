@@ -23,6 +23,7 @@ export {
   courseHomeSectionOutlineSlotId,
   type CourseHomeSectionOutlineSlotProps,
 } from './CourseHomeSectionOutlineSlot';
+export { courseInfoStripSlotId, type CourseInfoStripSlotProps } from './CourseInfoStripSlot';
 export {
   courseOutlineMobileSidebarTriggerSlotId,
   type CourseOutlineMobileSidebarTriggerSlotProps,

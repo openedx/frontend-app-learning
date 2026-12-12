@@ -1,0 +1,57 @@
+.info-strip {
+  .info-strip-container {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    // The vertical space of the strip. It is inside the container, which hides its overflow,
+    // so that the focus ring of the "+N" trigger, drawn around the button, is not cut.
+    padding-block: 0.5rem;
+  }
+
+  .info-strip-label {
+    flex-shrink: 0;
+    white-space: nowrap;
+
+    // Labels are separated by a vertical line
+    & + .info-strip-label {
+      margin-inline-start: 0.75rem;
+      padding-inline-start: 0.75rem;
+      border-inline-start: 1px solid var(--pgn-color-light-700);
+    }
+  }
+
+  // "+N" trigger, right after the last visible label and separated from it by a vertical line.
+  // The start padding leaves room for the focus ring of the button before the line.
+  .info-strip-more {
+    display: flex;
+    flex-shrink: 0;
+    margin-inline-start: 0.75rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid var(--pgn-color-light-700);
+  }
+
+  .info-strip-trigger {
+    padding: 0.125rem 0.5rem;
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0;
+      top: 0;
+    }
+  }
+
+  // Hidden copy of every label, only used to measure their natural width
+  .info-strip-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

@@ -12,6 +12,7 @@
 @use "./courseware/course/course-exit/CourseRecommendations";
 @use "./courseware/course/sidebar/common/SidebarBase";
 @use "./courseware/course/sidebar/sidebars/course-outline/CourseOutlineTray";
+@use "./generic/info-strip/InfoStrip";
 @use "./product-tours/newUserCourseHomeTour/NewUserCourseHomeTourModal";
 @use "./shared/streak-celebration/StreakCelebrationModal";
 @use "./widgets/DiscussionsSidebar/Discussions";

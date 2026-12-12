@@ -9,6 +9,7 @@ import {
 } from '@openedx/frontend-base';
 
 import { learningApp } from './index';
+import { courseInfoStripApp } from './widgets/CourseInfoStrip';
 import { coursewareSearchApp } from './widgets/CoursewareSearch';
 import { coursewareTabApp } from './widgets/CoursewareTab';
 import { datesTabApp } from './widgets/DatesTab';
@@ -35,6 +36,7 @@ describe('learningApp', () => {
     expect(learningApp.appId).toBe('org.openedx.frontend.app.learning');
     expect(learningApp.slots).toEqual([
       ...(learningHeaderApp.slots ?? []),
+      ...(courseInfoStripApp.slots ?? []),
       ...(coursewareSearchApp.slots ?? []),
       ...(discussionsSidebarApp.slots ?? []),
       ...(outlineTabApp.slots ?? []),
