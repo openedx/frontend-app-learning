@@ -1019,6 +1019,68 @@ describe('CoursewareContainer', () => {
     });
   });
 
+  describe('the position save when crossing a sequence boundary', () => {
+    const courseId = defaultCourseId;
+    // Two sequences in one section, so a move between them crosses a boundary.
+    const unitBlocks = [0, 1, 2, 3].map(() => Factory.build('block', { type: 'vertical' }, { courseId }));
+    const [sequenceA, sequenceB] = [0, 1].map(i => Factory.build(
+      'block',
+      { type: 'sequential', children: unitBlocks.slice(i * 2, (i * 2) + 2).map(block => block.id) },
+      { courseId },
+    ));
+    const { courseBlocks } = buildSimpleCourseBlocks(courseId, defaultCourseHomeMetadata.title, {
+      unitBlocks,
+      sequenceBlocks: [sequenceA, sequenceB],
+    });
+    const unitPath = (sequenceBlock, unitBlock) => `/learning/course/${courseId}/${sequenceBlock.id}/${unitBlock.id}`;
+    const markerPath = (sequenceBlock, marker) => `/learning/course/${courseId}/${sequenceBlock.id}/${marker}`;
+    const positionUrl = (sequenceBlock) => `${getSiteConfig().lmsBaseUrl}/courses/${courseId}/xblock/${sequenceBlock.id}/handler/goto_position`;
+    const savedPositions = (sequenceBlock) => axiosMock.history.post
+      .filter(request => request.url === positionUrl(sequenceBlock))
+      .map(request => JSON.parse(request.data).position);
+    // In-app links, as the sequence navigation's Next and Previous links are: they carry the
+    // `first`/`last` marker rather than a unit id.
+    const withLinks = [{
+      element: (
+        <>
+          <Link to={unitPath(sequenceA, unitBlocks[0])}>sequence A first unit</Link>
+          <Link to={markerPath(sequenceB, 'first')}>sequence B first unit</Link>
+          <Outlet />
+        </>
+      ),
+      children: routes,
+    }];
+
+    beforeEach(() => {
+      // Mounting a sequence's content scrolls to the top, which jsdom does not implement.
+      global.scrollTo = jest.fn();
+      setUpMockRequests({ courseBlocks });
+      axiosMock.onPost(positionUrl(sequenceA)).reply(200, {});
+      axiosMock.onPost(positionUrl(sequenceB)).reply(200, {});
+    });
+
+    it('saves nothing for the marker of a sequence that is already loaded', async () => {
+      // Open a unit of sequence B, which leaves B's metadata in the query cache.
+      history.push(`/course/${courseId}/${sequenceB.id}/${unitBlocks[2].id}`);
+      const container = await loadContainer(withLinks);
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(container.querySelector('.fake-unit')).toHaveTextContent(unitBlocks[2].id);
+      expect(savedPositions(sequenceB)).toEqual([]);
+
+      // Cross into sequence A. Opening a sequence for the first time saves nothing.
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('link', { name: 'sequence A first unit' }));
+      await waitFor(() => expect(container.querySelector('.fake-unit')).toHaveTextContent(unitBlocks[0].id));
+      expect(savedPositions(sequenceA)).toEqual([]);
+
+      // Cross back into B through its `first` marker. B is cached now, so the marker render used to
+      // save position 0 for it; only the unit the redirect lands on should save.
+      await user.click(screen.getByRole('link', { name: 'sequence B first unit' }));
+      await waitFor(() => expect(router.state.location.pathname).toEqual(unitPath(sequenceB, unitBlocks[2])));
+      expect(savedPositions(sequenceB)).toEqual([1]);
+    });
+  });
+
   describe('the addresses a redirect passes through', () => {
     const courseId = defaultCourseId;
     const coursePath = `/learning/course/${courseId}`;
