@@ -11,7 +11,6 @@ import { type TabStatus } from '@src/tab-page/utils';
 import messages from './messages';
 import type { PathwayData } from '../data/types';
 import { usePathwayTabs } from '../pathway-tabs/hooks';
-import { PathwayTabsNavigation } from '../pathway-tabs/PathwayTabsNavigation';
 
 export type PathwayStatus = TabStatus<PathwayData>;
 
@@ -46,7 +45,7 @@ const PathwayTabPageContent = ({
       <Helmet>
         <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getSiteConfig().siteName}`}</title>
       </Helmet>
-      <LoadedTabPage aboveMain={<PathwayTabsNavigation tabs={tabs} activeTabSlug={activeTabSlug} />}>
+      <LoadedTabPage mainClassName="mt-3">
         {children}
       </LoadedTabPage>
     </TabPage>

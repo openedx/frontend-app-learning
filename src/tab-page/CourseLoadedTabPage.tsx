@@ -75,19 +75,16 @@ const CourseLoadedTabPage = ({
       {/* The courseware renders its own <main> landmark inside <Sequence> so the sidebar navigation stays outside of
           it. Every other tab gets the <main> landmark, wrapping only the page children (not the alerts or tab
           navigation). */}
-      <LoadedTabPage
-        aboveMain={(
-          <AlertList
-            topic="outline"
-            className="mx-5 mt-3"
-            customAlerts={pageAlerts}
-          />
-        )}
-        ownsMainLandmark={ownsMainLandmark}
-        mainClassName="mt-3"
-      >
-        {children}
-      </LoadedTabPage>
+      <div className="d-flex flex-column flex-grow-1">
+        <AlertList
+          topic="outline"
+          className="mx-5 mt-3"
+          customAlerts={pageAlerts}
+        />
+        <LoadedTabPage ownsMainLandmark={ownsMainLandmark} mainClassName="mt-3">
+          {children}
+        </LoadedTabPage>
+      </div>
     </>
   );
 };

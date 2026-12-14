@@ -42,12 +42,15 @@ describe('PathwayTabPage', () => {
     expect(screen.queryByText('Tab content')).not.toBeInTheDocument();
   });
 
-  it('renders the tabs and the tab content once the pathway is loaded', () => {
+  it('renders the tab content in the <main> landmark once the pathway is loaded', () => {
     renderComponent(buildQuery({ data: dataEngineering }));
 
-    const navigation = screen.getByRole('navigation', { name: 'Pathway Material' });
-    expect(navigation).toContainElement(screen.getByRole('link', { name: 'Outline' }));
-    expect(screen.getByRole('link', { name: 'Progress' })).toHaveClass('active');
-    expect(screen.getByText('Tab content')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveTextContent('Tab content');
+  });
+
+  it('does not render the tabs, which the shell renders above the page', () => {
+    renderComponent(buildQuery({ data: dataEngineering }));
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 });
