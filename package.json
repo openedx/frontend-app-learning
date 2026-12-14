@@ -58,7 +58,7 @@
     "url": "https://github.com/openedx/frontend-app-learning/issues"
   },
   "dependencies": {
-    "@edx/frontend-lib-special-exams": "^5.0.0",
+    "@edx/frontend-lib-special-exams": "^5.0.0 || 0.0.0-dev",
     "@edx/openedx-atlas": "^0.7.0",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-brands-svg-icons": "^5.15.4",
@@ -77,7 +77,7 @@
   },
   "devDependencies": {
     "@edx/browserslist-config": "^1.5.0",
-    "@openedx/frontend-base": "^2.0.0-alpha.20 || 0.0.0-dev",
+    "@openedx/frontend-base": "^2.0.0-alpha.23 || 0.0.0-dev",
     "@openedx/paragon": "^23 || 0.0.0-dev",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
@@ -95,7 +95,7 @@
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "@openedx/frontend-base": "^2.0.0-alpha.20 || 0.0.0-dev",
+    "@openedx/frontend-base": "^2.0.0-alpha.23 || 0.0.0-dev",
     "@openedx/paragon": "^23 || 0.0.0-dev",
     "@tanstack/react-query": "^5",
     "react": "^18",

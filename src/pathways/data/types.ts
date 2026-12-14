@@ -6,10 +6,10 @@ export interface PathwayData {
       displayName: string;
     };
     itemCount: number;
-    category?: string;
-    categoryLabel?: string;
-    categoryBackgroundColor?: string;
-    categoryTextColor?: string;
+    category: string;
+    categoryLabel: string;
+    categoryBackgroundColor: string;
+    categoryTextColor: string;
   };
   progress?: {
     completedItemCount: number;
