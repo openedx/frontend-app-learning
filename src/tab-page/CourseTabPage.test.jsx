@@ -3,23 +3,10 @@ import { screen } from '@testing-library/react';
 
 import { render } from '@src/tests/render';
 import { CourseTabPage } from './index';
-import { useToast } from '../generic/ToastContext';
 
 // We should not test `CourseLoadedTabPage` here, as `CourseTabPage` is used only for passing `passthroughProps`.
 jest.mock('./CourseLoadedTabPage', () => function CourseLoadedTabPage() {
   return <div data-testid="CourseLoadedTabPage" />;
-});
-
-jest.mock('../generic/ToastContext', () => ({
-  ...jest.requireActual('../generic/ToastContext'),
-  useToast: jest.fn(),
-}));
-
-const mockUseToast = (overrides = {}) => useToast.mockReturnValue({
-  toastContent: null,
-  isToastOpen: false,
-  closeToast: jest.fn(),
-  ...overrides,
 });
 
 describe('Course Tab Page', () => {
@@ -28,20 +15,6 @@ describe('Course Tab Page', () => {
     courseId: 'test-course',
     courseStatus: { metadataQuery: metaWithAccess },
   };
-
-  beforeEach(() => {
-    mockUseToast();
-  });
-
-  it('renders a toast from the toast context', () => {
-    mockUseToast({
-      toastContent: { message: 'test-toast-header', action: { label: 'test-toast-body', href: 'test-toast-link' } },
-      isToastOpen: true,
-    });
-    render(<CourseTabPage {...mockData} />, { wrapWithRouter: true });
-    expect(screen.getByText('test-toast-header')).toBeInTheDocument();
-    expect(screen.getByText('test-toast-body')).toBeInTheDocument();
-  });
 
   it('displays Course Loaded Tab Page', () => {
     render(<CourseTabPage {...mockData} />, { wrapWithRouter: true });

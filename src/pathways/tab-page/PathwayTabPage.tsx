@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 
 import { getSiteConfig, useIntl } from '@openedx/frontend-base';
 
+import LearningWidgetProviders from '@src/generic/LearningWidgetProviders';
 import LoadedTabPage from '@src/tab-page/LoadedTabPage';
 import TabPage from '@src/tab-page/TabPage';
 import { type TabStatus } from '@src/tab-page/utils';
@@ -21,7 +22,7 @@ export interface PathwayTabPageProps {
   children?: ReactNode;
 }
 
-export const PathwayTabPage = ({
+const PathwayTabPageContent = ({
   activeTabSlug,
   pathwayId,
   pathwayStatus,
@@ -51,3 +52,10 @@ export const PathwayTabPage = ({
     </TabPage>
   );
 };
+
+// Each pathway page is a tab root, so it mounts the context every tab needs, as the course tabs do
+export const PathwayTabPage = (props: PathwayTabPageProps) => (
+  <LearningWidgetProviders>
+    <PathwayTabPageContent {...props} />
+  </LearningWidgetProviders>
+);

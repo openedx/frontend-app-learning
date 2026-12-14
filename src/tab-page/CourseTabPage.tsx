@@ -1,11 +1,8 @@
 import { type ReactNode } from 'react';
 import { useIntl } from '@openedx/frontend-base';
 
-import { Toast } from '@openedx/paragon';
 import type { CourseHomeMeta } from '../course-home/data/api';
-import { useToast } from '../generic/ToastContext';
 
-import genericMessages from '../generic/messages';
 import messages from './messages';
 import CourseLoadedTabPage, { type FrameContentProps } from './CourseLoadedTabPage';
 import TabPage from './TabPage';
@@ -36,7 +33,6 @@ const CourseTabPage = ({
   ...frameContentProps
 }: CourseTabPageProps) => {
   const intl = useIntl();
-  const { toastContent, isToastOpen, closeToast } = useToast();
 
   return (
     // The tab can see the course metadata before the page above it does, so a denied learner may reach the frame
@@ -47,19 +43,7 @@ const CourseTabPage = ({
       showWhenDenied={showWhenDenied}
       loadingMessage={intl.formatMessage(messages.loading)}
       failureMessage={intl.formatMessage(messages.failure)}
-      aboveContent={(
-        <>
-          <Toast
-            action={toastContent?.action}
-            closeLabel={intl.formatMessage(genericMessages.close)}
-            onClose={closeToast}
-            show={isToastOpen}
-          >
-            {toastContent?.message ?? ''}
-          </Toast>
-          {aboveContent}
-        </>
-      )}
+      aboveContent={aboveContent}
     >
       {courseId && (
         <CourseLoadedTabPage courseId={courseId} {...frameContentProps}>

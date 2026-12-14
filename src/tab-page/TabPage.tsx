@@ -1,10 +1,15 @@
 import { type ReactNode } from 'react';
+import { useIntl } from '@openedx/frontend-base';
+import { Toast } from '@openedx/paragon';
 
+import genericMessages from '../generic/messages';
 import PageLoading from '../generic/PageLoading';
+import { useToast } from '../generic/ToastContext';
 import { deriveView, type TabStatus } from './utils';
 
-// The loading, error and access states of a tabbed page, shared by the course and the pathway pages. It knows nothing
-// of what the page shows: the page hands it its queries and the content to render once they resolve.
+// The loading, error and access states of a tabbed page, and the toast it shows, shared by the course and the pathway
+// pages. It knows nothing of what the page shows: the page hands it its queries and the content to render once they
+// resolve. It needs a ToastProvider above it (LearningWidgetProviders).
 export interface TabPageProps<TMetadata> {
   status: TabStatus<TMetadata>;
   // Tells whether the resolved metadata grants access. Pages without an access check omit it.
@@ -14,7 +19,7 @@ export interface TabPageProps<TMetadata> {
   loadingMessage: string;
   // Shown when a query fails without a detail of its own.
   failureMessage: string;
-  // Rendered once loaded, above the content.
+  // Rendered once loaded, above the content and below the toast.
   aboveContent?: ReactNode;
   children?: ReactNode;
 }
@@ -28,6 +33,8 @@ const TabPage = <TMetadata,>({
   aboveContent = null,
   children = null,
 }: TabPageProps<TMetadata>) => {
+  const intl = useIntl();
+  const { toastContent, isToastOpen, closeToast } = useToast();
   const {
     isPending, isError, isDenied, errorDetails,
   } = deriveView(status, hasAccess);
@@ -51,7 +58,19 @@ const TabPage = <TMetadata,>({
 
   return (
     <>
-      {shouldRenderContent && aboveContent}
+      {shouldRenderContent && (
+        <>
+          <Toast
+            action={toastContent?.action}
+            closeLabel={intl.formatMessage(genericMessages.close)}
+            onClose={closeToast}
+            show={isToastOpen}
+          >
+            {toastContent?.message ?? ''}
+          </Toast>
+          {aboveContent}
+        </>
+      )}
       {isPending && <PageLoading srMessage={loadingMessage} />}
       {shouldRenderContent && children}
       {isError && renderError()}
