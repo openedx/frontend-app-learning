@@ -81,7 +81,7 @@ const CourseLoadedTabPage = ({
           className="mx-5 mt-3"
           customAlerts={pageAlerts}
         />
-        <LoadedTabPage ownsMainLandmark={ownsMainLandmark} mainClassName="mt-3">
+        <LoadedTabPage ownsMainLandmark={ownsMainLandmark}>
           {children}
         </LoadedTabPage>
       </div>

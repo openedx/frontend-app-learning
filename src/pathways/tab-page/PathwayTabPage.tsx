@@ -49,7 +49,7 @@ const PathwayTabPageContent = ({
       <Helmet>
         <title>{documentTitle}</title>
       </Helmet>
-      <LoadedTabPage mainClassName="mt-3">
+      <LoadedTabPage>
         {children}
       </LoadedTabPage>
     </TabPage>

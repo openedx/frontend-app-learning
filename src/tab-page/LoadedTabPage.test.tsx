@@ -5,7 +5,7 @@ import LoadedTabPage from './LoadedTabPage';
 describe('LoadedTabPage', () => {
   it('renders the content in the <main> landmark', () => {
     render(
-      <LoadedTabPage mainClassName="mt-3">
+      <LoadedTabPage>
         <p>Content</p>
       </LoadedTabPage>,
     );
