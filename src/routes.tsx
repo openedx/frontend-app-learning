@@ -183,6 +183,7 @@ const pathwayRoutes: RoleRouteObject[] = [
     id: 'org.openedx.frontend.route.learning.pathway',
     path: 'pathway/:pathwayId',
     handle: { roles: [pathwayRole] },
+    element: <DecodePageRoute><Outlet /></DecodePageRoute>,
     children: [
       {
         index: true,

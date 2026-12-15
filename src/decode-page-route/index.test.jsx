@@ -17,6 +17,8 @@ const deepEncodedCourseId = (() => {
   return path;
 })();
 
+const decodedPathwayId = 'path-v1:edX+DemoX+Demo_Pathway';
+
 const { sendPageEvent } = getAnalyticsService();
 
 const LandingProbe = () => <span data-testid="landing">{useLocation().pathname}</span>;
@@ -113,6 +115,20 @@ describe('DecodePageRoute', () => {
 
     await act(() => router.navigate(`/learning/course/${decodedCourseId}/dates`));
     expect(sendPageEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it('should send one page event for each pathname of a pathway route', async () => {
+    const { router } = await renderAt(`/learning/pathway/${decodedPathwayId}/outline`);
+    expect(sendPageEvent).toHaveBeenCalledTimes(1);
+
+    await act(() => router.navigate(`/learning/pathway/${decodedPathwayId}/progress`));
+    expect(sendPageEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it('should decode a pathway url', async () => {
+    const { router } = await renderAt(`/learning/pathway/${encodeURIComponent(decodedPathwayId)}/outline`);
+
+    expect(router.state.location.pathname).toEqual(`/learning/pathway/${decodedPathwayId}/outline`);
   });
 });
 
