@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from '@openedx/frontend-base';
 import { MemoryRouter } from 'react-router-dom';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -15,11 +15,11 @@ const buildQuery = (query: Partial<UseQueryResult<PathwayData>>) => ({
   ...query,
 }) as UseQueryResult<PathwayData>;
 
-const renderComponent = (metadataQuery: UseQueryResult<PathwayData>) => render(
+const renderComponent = (metadataQuery: UseQueryResult<PathwayData>, activeTabSlug = 'progress') => render(
   <IntlProvider locale="en">
     <MemoryRouter>
       <PathwayTabPage
-        activeTabSlug="progress"
+        activeTabSlug={activeTabSlug}
         pathwayId="pathway-1"
         pathwayStatus={{ metadataQuery }}
       >
@@ -46,6 +46,18 @@ describe('PathwayTabPage', () => {
     renderComponent(buildQuery({ data: dataEngineering }));
 
     expect(screen.getByRole('main')).toHaveTextContent('Tab content');
+  });
+
+  it('sets the document title from the tab, the pathway and the site names', async () => {
+    renderComponent(buildQuery({ data: dataEngineering }));
+
+    await waitFor(() => expect(document.title).toBe('Progress | Data Engineering Fundamentals | Learning Test Site'));
+  });
+
+  it('leaves the tab name out of the document title when the tab is unknown', async () => {
+    renderComponent(buildQuery({ data: dataEngineering }), 'unknown');
+
+    await waitFor(() => expect(document.title).toBe('Data Engineering Fundamentals | Learning Test Site'));
   });
 
   it('does not render the tabs, which the shell renders above the page', () => {

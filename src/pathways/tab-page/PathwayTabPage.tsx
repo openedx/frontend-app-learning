@@ -32,6 +32,10 @@ const PathwayTabPageContent = ({
   const title = pathway?.content.displayName ?? '';
   const tabs = usePathwayTabs(pathwayId);
   const activeTabTitle = tabs.find((tab) => tab.tabId === activeTabSlug)?.title;
+  const { siteName } = getSiteConfig();
+  const documentTitle = activeTabTitle
+    ? intl.formatMessage(messages.tabPageTitle, { tabTitle: activeTabTitle, pathwayTitle: title, siteName })
+    : intl.formatMessage(messages.pageTitle, { pathwayTitle: title, siteName });
 
   // TODO: For now, the access is never denied, so no `hasAccess` is passed.
   // We need to wait for the backend to see how it is determined—whether
@@ -43,7 +47,7 @@ const PathwayTabPageContent = ({
       failureMessage={intl.formatMessage(messages.failure)}
     >
       <Helmet>
-        <title>{`${activeTabTitle ? `${activeTabTitle} | ` : ''}${title} | ${getSiteConfig().siteName}`}</title>
+        <title>{documentTitle}</title>
       </Helmet>
       <LoadedTabPage mainClassName="mt-3">
         {children}
