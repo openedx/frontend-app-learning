@@ -2,5 +2,6 @@
   "watch": [
     "src"
   ],
-  "ext": "js,jsx,ts,tsx,scss"
+  "ext": "js,jsx,ts,tsx,scss",
+  "runOnChangeOnly": true
 }
