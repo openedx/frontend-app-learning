@@ -10,7 +10,7 @@
       "cache": false
     },
     "watch:build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
       "persistent": true,
       "cache": false
     },
