@@ -1,1 +1,3 @@
-export { default as learningHeaderApp, courseInfoWidgetId, dashboardLinkWidgetId } from './app';
+export {
+  default as learningHeaderApp, courseInfoWidgetId, dashboardLinkWidgetId, pathwayInfoWidgetId,
+} from './app';

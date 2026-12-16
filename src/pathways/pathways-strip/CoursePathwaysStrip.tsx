@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import { useIntl } from '@openedx/frontend-base';
+import { Link } from 'react-router-dom';
 
 import { InfoStrip } from '@src/generic/info-strip/InfoStrip';
 import { useCoursePathways } from '../data/apiHooks';
+import { PATHWAY_TAB_SLUGS } from '../pathway-tabs/constants';
+import { getPathwayTabUrl } from '../urls';
 import messages from './messages';
 
 export interface CoursePathwaysStripProps {
@@ -14,8 +17,11 @@ export const CoursePathwaysStrip = ({ courseId }: CoursePathwaysStripProps) => {
   const { data: pathways = [] } = useCoursePathways(courseId);
   const items = useMemo(() => pathways.map(({ pathway }) => ({
     id: pathway.id,
-    // TODO Link to the pathway outline once its URL is known
-    label: pathway.content.displayName,
+    label: (
+      <Link to={getPathwayTabUrl(pathway.id, PATHWAY_TAB_SLUGS.OUTLINE)}>
+        {pathway.content.displayName}
+      </Link>
+    ),
   })), [pathways]);
 
   if (!pathways.length) {

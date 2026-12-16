@@ -16,6 +16,7 @@ import { datesTabApp } from './widgets/DatesTab';
 import { learningHeaderApp } from './widgets/LearningHeader';
 import { liveTabApp } from './widgets/LiveTab';
 import { outlineTabApp } from './widgets/OutlineTab';
+import { pathwayNavigationBarApp } from './widgets/PathwayNavigationBar';
 import { progressTabApp } from './widgets/ProgressTab';
 import {
   courseDatesRole,
@@ -24,6 +25,7 @@ import {
   coursewareRole,
   learningCourseRole,
   learningRole,
+  pathwayRole,
 } from './constants';
 
 const [main] = learningApp.routes ?? [];
@@ -37,6 +39,7 @@ describe('learningApp', () => {
       ...(learningHeaderApp.slots ?? []),
       ...(courseInfoStripApp.slots ?? []),
       ...(coursewareSearchApp.slots ?? []),
+      ...(pathwayNavigationBarApp.slots ?? []),
       ...(outlineTabApp.slots ?? []),
       ...(datesTabApp.slots ?? []),
       ...(progressTabApp.slots ?? []),
@@ -92,6 +95,7 @@ describe('learningApp', () => {
       [':sequenceId/:unitId', [coursewareRole]],
     ]);
     expect(nonCourse.map((route) => [route.path, route.handle?.roles])).toEqual([
+      ['pathway/:pathwayId', [pathwayRole]],
       ['goal-unsubscribe/:token', undefined],
       ['redirect', undefined],
       ['preferences-unsubscribe/:userToken/:updatePatch?', undefined],
@@ -124,6 +128,10 @@ describe('role resolution', () => {
     const url = getUrlByRouteRole(courseProgressRole);
     expect(url).toBe('/learning/course/:courseId/progress');
     expect(url).not.toMatch(/:targetUserId/);
+  });
+
+  it('pathway resolves to the pathway, which prefix-matches every pathway tab', () => {
+    expect(getUrlByRouteRole(pathwayRole)).toBe('/learning/pathway/:pathwayId');
   });
 
   it('courseware resolves to the bare course path (an index route, hence the slash), not a sequence, unit or preview path', () => {

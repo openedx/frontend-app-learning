@@ -14,6 +14,18 @@ Renders the current course's organization and number on one line and its title b
 
 The widget takes the course ID from the URL and reads the course metadata the course page has already loaded: it never fetches, and renders nothing until that metadata is there.
 
+## Pathway Info
+
+### Widget ID: `org.openedx.frontend.widget.learning.pathwayInfo.v1`
+
+### Slot ID (owned by the shell): `org.openedx.frontend.slot.header.primaryLinks.v1`
+
+### Props: none
+
+The pathway counterpart of the course info: renders the current pathway's provider on one line and its title beneath, next to the site logo. It shows on Learning's pathway routes only (condition: `org.openedx.frontend.role.pathway` active).
+
+The widget takes the pathway ID from the URL and reads the pathway the pathway page has already loaded: it never fetches, and renders nothing until that pathway is there.
+
 ## Help
 
 ### Widget ID: `org.openedx.frontend.widget.header.help.v1`

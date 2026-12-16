@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import { getPathwaysByCourse } from './api';
-import { useCoursePathways } from './apiHooks';
+import * as api from './api';
+import { useCoursePathways, usePathway } from './apiHooks';
 import {
   courseIdWithPathways,
   courseIdWithoutPathways,
@@ -11,11 +11,8 @@ import {
   pathwaysByCourse,
 } from './__fixtures__/pathways';
 
-jest.mock('./api', () => ({
-  getPathwaysByCourse: jest.fn(),
-}));
-
-const mockGetPathwaysByCourse = getPathwaysByCourse as jest.MockedFunction<typeof getPathwaysByCourse>;
+const mockGetPathway = jest.spyOn(api, 'getPathway');
+const mockGetPathwaysByCourse = jest.spyOn(api, 'getPathwaysByCourse');
 
 const buildWrapper = () => {
   const queryClient = new QueryClient({
@@ -29,6 +26,7 @@ const buildWrapper = () => {
 
 describe('course-pathways apiHooks', () => {
   beforeEach(() => {
+    mockGetPathway.mockReset();
     mockGetPathwaysByCourse.mockReset();
   });
 
@@ -76,6 +74,37 @@ describe('course-pathways apiHooks', () => {
 
       await waitFor(() => expect(result.current.isError).toBe(true));
       expect(result.current.data).toBeUndefined();
+    });
+  });
+
+  describe('usePathway', () => {
+    const pathwayId = dataEngineering.pathway.id;
+
+    it('returns the requested pathway', async () => {
+      mockGetPathway.mockResolvedValue(dataEngineering);
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathway(pathwayId), { wrapper });
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
+      expect(result.current.data).toEqual(dataEngineering);
+    });
+
+    it('does not request anything when disabled', () => {
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathway(pathwayId, { enabled: false }), { wrapper });
+
+      expect(result.current.fetchStatus).toBe('idle');
+      expect(mockGetPathway).not.toHaveBeenCalled();
+    });
+
+    it('does not request anything without a pathway', () => {
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathway(undefined), { wrapper });
+
+      expect(result.current.fetchStatus).toBe('idle');
+      expect(result.current.data).toBeUndefined();
+      expect(mockGetPathway).not.toHaveBeenCalled();
     });
   });
 });

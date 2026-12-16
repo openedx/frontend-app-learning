@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { IntlProvider } from '@openedx/frontend-base';
+import { MemoryRouter } from 'react-router-dom';
 
 import { InfoStrip } from '@src/generic/info-strip/InfoStrip';
 import { useCoursePathways } from '../data/apiHooks';
@@ -62,10 +63,17 @@ describe('CoursePathwaysStrip', () => {
     expect(screen.getByText('InfoStrip')).toBeInTheDocument();
     const { label, items } = mockInfoStrip.mock.calls[0][0];
     expect(label).toBe('Course included in');
-    expect(items).toEqual(pathways.map(({ pathway }) => ({
-      id: pathway.id,
-      label: pathway.content.displayName,
-    })));
+    expect(items.map(({ id }) => id)).toEqual(pathways.map(({ pathway }) => pathway.id));
+  });
+
+  it('links every pathway label to the outline of the pathway', () => {
+    renderComponent();
+    const { items } = mockInfoStrip.mock.calls[0][0];
+    render(<MemoryRouter>{items.map(({ id, label }) => <div key={id}>{label}</div>)}</MemoryRouter>);
+    pathways.forEach(({ pathway }) => {
+      expect(screen.getByRole('link', { name: pathway.content.displayName }))
+        .toHaveAttribute('href', `/learning/pathway/${pathway.id}/outline`);
+    });
   });
 
   it('gives the "+N" button a pathways specific accessible label', () => {

@@ -13,6 +13,16 @@
     flex-shrink: 0;
     white-space: nowrap;
 
+    // Links in the labels take the text color of the strip
+    a {
+      color: inherit;
+
+      &:hover,
+      &:focus {
+        text-decoration: underline;
+      }
+    }
+
     // Labels are separated by a vertical line
     & + .info-strip-label {
       margin-inline-start: 0.75rem;
