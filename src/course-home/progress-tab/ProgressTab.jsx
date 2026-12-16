@@ -18,11 +18,12 @@ import { useCourseHomeMeta, useProgressTabData } from '../data/apiHooks';
 import { useAccessExpirationMasqueradeBanner } from '../../alerts/access-expiration-alert';
 import { useCourseStartMasqueradeBanner } from '../../alerts/course-start-alert';
 import { TabWithTimer } from '../../tab-page';
-import { CourseParamsProvider, useCourseId } from '../../generic/course-params';
+import { CourseParamsProvider, useCourseId, useTargetUserId } from '../../generic/course-params';
 import LearningWidgetProviders from '../../generic/LearningWidgetProviders';
 
 const ProgressTabContent = () => {
   const courseId = useCourseId();
+  const targetUserId = useTargetUserId();
   const { disableProgressGraph } = useProgressData();
 
   const windowWidth = useWindowSize().width;
@@ -39,15 +40,19 @@ const ProgressTabContent = () => {
       <div className="row w-100 m-0">
         {/* Main body */}
         <div className="col-12 col-md-8 p-0">
-          <ProgressTabCourseCompletionSlot courseId={courseId} enableProgressGraph={!disableProgressGraph} />
-          <ProgressTabCertificateStatusMainBodySlot courseId={courseId} />
+          <ProgressTabCourseCompletionSlot
+            courseId={courseId}
+            enableProgressGraph={!disableProgressGraph}
+            targetUserId={targetUserId}
+          />
+          <ProgressTabCertificateStatusMainBodySlot courseId={courseId} targetUserId={targetUserId} />
           <ProgressTabCourseGradeSlot courseId={courseId} />
           <ProgressTabGradeBreakdownSlot courseId={courseId} />
         </div>
 
         {/* Side panel */}
         <div className="col-12 col-md-4 p-0 px-md-4">
-          <ProgressTabCertificateStatusSidePanelSlot courseId={courseId} />
+          <ProgressTabCertificateStatusSidePanelSlot courseId={courseId} targetUserId={targetUserId} />
           <ProgressTabRelatedLinksSlot courseId={courseId} />
         </div>
       </div>

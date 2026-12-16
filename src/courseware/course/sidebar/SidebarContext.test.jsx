@@ -1,12 +1,16 @@
-import { IntlProvider, Slot, WidgetOperationTypes } from '@openedx/frontend-base';
 import {
-  render, screen, fireEvent, act,
+  IntlProvider, setActiveRouteRoles, Slot, WidgetOperationTypes,
+} from '@openedx/frontend-base';
+import {
+  render, screen, fireEvent, act, waitFor,
 } from '@testing-library/react';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { createContext, useContext, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { auxiliarySidebarSlotId } from '@src/slots/AuxiliarySidebarSlot';
 import { addSidebarWidgets } from '@src/tests/auxiliarySidebar';
-import { addSlotOperations, addTestApp } from '@src/tests/slots';
-import { discussionsSidebarWidgetId } from '@src/widgets/DiscussionsSidebar';
+import { createTestQueryClient } from '@src/tests/queryClient';
+import { addSlotOperations } from '@src/tests/slots';
 import { useAuxiliarySidebarWidgets } from './auxiliarySidebarWidgets';
 import { SidebarProvider, useSidebar } from './SidebarContext';
 
@@ -18,7 +22,6 @@ jest.mock('@src/course-home/data/apiHooks', () => ({
 jest.mock('@src/courseware/data/apiHooks', () => ({
   ...jest.requireActual('@src/courseware/data/apiHooks'),
   useCoursewareMetadata: jest.fn(() => ({ data: {} })),
-  useDiscussionTopic: jest.fn(() => ({ data: undefined })),
   useMinimalCourseOutline: jest.fn(() => ({ data: undefined })),
 }));
 
@@ -68,6 +71,13 @@ const ContextConsumer = () => {
         onClick={() => toggleSidebar('NOTES')}
       >
         Toggle Notes
+      </button>
+      <button
+        type="button"
+        data-testid="toggle-outline"
+        onClick={() => toggleSidebar('COURSE_OUTLINE')}
+      >
+        Toggle Course Outline
       </button>
     </div>
   );
@@ -250,6 +260,209 @@ describe('SidebarProvider', () => {
       expect(ProviderCallCheck).toHaveBeenCalled();
     });
   });
+
+  describe('availability checks that call hooks', () => {
+    const currentSidebar = () => screen.getByTestId('current-sidebar').textContent;
+    const availableIds = () => screen.getByTestId('available-ids').textContent;
+
+    // A check that loads data of its own: available on the units a query, held pending until the test resolves it,
+    // lists.
+    const queryCheck = () => {
+      let resolve;
+      const units = new Promise((done) => { resolve = done; });
+      const useNotedUnitsAvailable = ({ unitId: id }) => !!useQuery({
+        queryKey: ['test', 'notedUnits'],
+        queryFn: () => units,
+      }).data?.includes(id);
+      return { useNotedUnitsAvailable, resolve };
+    };
+
+    const renderWithQueryClient = (widgets) => {
+      addSidebarWidgets(widgets);
+      return renderWithoutWidgets(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <SidebarProvider courseId={courseId} unitId={unitId}>
+            <ContextConsumer />
+          </SidebarProvider>
+        </QueryClientProvider>,
+      );
+    };
+
+    it('offers a widget once the data its check loads says so', async () => {
+      const { useNotedUnitsAvailable, resolve } = queryCheck();
+      renderWithQueryClient([stubWidget('NOTES', { isAvailable: useNotedUnitsAvailable })]);
+      expect(availableIds()).toBe('');
+
+      resolve([unitId]);
+
+      await waitFor(() => expect(availableIds()).toBe('NOTES'));
+    });
+
+    it('opens an earlier widget in place of the stored one once its check says it is available', async () => {
+      jest.requireMock('@openedx/paragon').useWindowSize.mockReturnValue({ width: 1400 });
+      jest.requireMock('./utils/storage').getSidebarId.mockReturnValue('GLOSSARY');
+      const { useNotedUnitsAvailable, resolve } = queryCheck();
+      renderWithQueryClient([stubWidget('NOTES', { isAvailable: useNotedUnitsAvailable }), stubWidget('GLOSSARY')]);
+      expect(currentSidebar()).toBe('GLOSSARY');
+
+      resolve([unitId]);
+
+      await waitFor(() => expect(availableIds()).toBe('NOTES,GLOSSARY'));
+      expect(currentSidebar()).toBe('NOTES');
+    });
+
+    it("runs a check outside the widget's own provider", () => {
+      const NotesContext = createContext(false);
+      const Provider = ({ children }) => <NotesContext.Provider value>{children}</NotesContext.Provider>;
+      const useNotesContext = () => useContext(NotesContext);
+      renderProvider({ widgets: [stubWidget('NOTES', { isAvailable: useNotesContext, Provider })] });
+
+      expect(availableIds()).toBe('');
+    });
+  });
+});
+
+describe('a widget list that changes while the page is up', () => {
+  const glossaryRole = 'org.example.role.glossary';
+  const useAlwaysAvailable = () => useState(true)[0];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.requireMock('@openedx/paragon').useWindowSize.mockReturnValue({ width: 600 });
+  });
+
+  afterEach(() => {
+    act(() => setActiveRouteRoles([]));
+  });
+
+  it("starts the sidebar over with the new list, whose checks' hooks differ", async () => {
+    addSidebarWidgets([stubWidget('NOTES', { isAvailable: useAlwaysAvailable })]);
+    // A second widget, only while the glossary role is active: its check adds a hook to the provider's render.
+    addSlotOperations([
+      {
+        slotId: auxiliarySidebarSlotId,
+        id: 'GLOSSARY',
+        op: WidgetOperationTypes.APPEND,
+        element: <div />,
+        condition: { active: [glossaryRole] },
+      },
+      {
+        slotId: auxiliarySidebarSlotId,
+        relatedId: 'GLOSSARY',
+        op: WidgetOperationTypes.OPTIONS,
+        options: { isAvailable: useAlwaysAvailable },
+      },
+    ]);
+    renderWithoutWidgets(
+      <SidebarProvider courseId={courseId} unitId={unitId}>
+        <ContextConsumer />
+      </SidebarProvider>,
+    );
+    expect(screen.getByTestId('available-ids').textContent).toBe('NOTES');
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('toggle-notes'));
+    });
+    expect(screen.getByTestId('current-sidebar').textContent).toBe('NOTES');
+
+    act(() => setActiveRouteRoles([glossaryRole]));
+
+    expect(screen.getByTestId('available-ids').textContent).toBe('NOTES,GLOSSARY');
+    // The learner's toggle went with the old list: nothing is open on a narrow screen with nothing stored.
+    expect(screen.getByTestId('current-sidebar').textContent).toBe('null');
+  });
+});
+
+describe('moving to the next unit on a wide screen', () => {
+  const storage = jest.requireMock('./utils/storage');
+  // What the learner's toggles store, read back on the next unit, as the browser's storage would be.
+  const stored = { sidebarId: null, closedByUser: false };
+
+  const currentSidebar = () => screen.getByTestId('current-sidebar').textContent;
+  const click = (testId) => fireEvent.click(screen.getByTestId(testId));
+
+  // The provider on one unit, and a way to move it to another, as the courseware page does on navigation.
+  const renderOnUnit = (widgets, firstUnitId) => {
+    addSidebarWidgets(widgets);
+    const wrapper = ({ children }) => (
+      <IntlProvider locale="en" messages={{}}>
+        <MemoryRouter>{children}</MemoryRouter>
+      </IntlProvider>
+    );
+    const page = (id) => (
+      <SidebarProvider courseId={courseId} unitId={id}>
+        <ContextConsumer />
+      </SidebarProvider>
+    );
+    const { rerender } = render(page(firstUnitId), { wrapper });
+    return { goToUnit: (id) => act(() => rerender(page(id))) };
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.requireMock('@openedx/paragon').useWindowSize.mockReturnValue({ width: 1400 });
+    stored.sidebarId = null;
+    stored.closedByUser = false;
+    storage.getSidebarId.mockImplementation(() => stored.sidebarId);
+    storage.setSidebarId.mockImplementation((_, sidebarId) => { stored.sidebarId = sidebarId; });
+    storage.isSidebarClosedByUser.mockImplementation(() => stored.closedByUser);
+    storage.setSidebarClosedByUser.mockImplementation((closed) => { stored.closedByUser = closed; });
+  });
+
+  afterEach(() => {
+    storage.getSidebarId.mockReturnValue(null);
+    storage.setSidebarId.mockImplementation(() => {});
+    storage.isSidebarClosedByUser.mockReturnValue(false);
+    storage.setSidebarClosedByUser.mockImplementation(() => {});
+  });
+
+  it('keeps the panel the learner opened, and keeps it stored', () => {
+    const { goToUnit } = renderOnUnit([stubWidget('NOTES')], 'unit-1');
+    expect(currentSidebar()).toBe('COURSE_OUTLINE');
+    click('toggle-notes');
+
+    goToUnit('unit-2');
+
+    expect(currentSidebar()).toBe('NOTES');
+    expect(stored.sidebarId).toBe('NOTES');
+  });
+
+  it('keeps it when the check answers per unit, and says yes on both', () => {
+    const { goToUnit } = renderOnUnit(
+      [stubWidget('NOTES', { isAvailable: ({ unitId: id }) => ['unit-1', 'unit-2'].includes(id) })],
+      'unit-1',
+    );
+    click('toggle-notes');
+
+    goToUnit('unit-2');
+
+    expect(currentSidebar()).toBe('NOTES');
+    expect(stored.sidebarId).toBe('NOTES');
+  });
+
+  it('opens the first available widget in place of a later one the learner opened', () => {
+    const { goToUnit } = renderOnUnit([stubWidget('DISCUSSIONS'), stubWidget('NOTES')], 'unit-1');
+    click('toggle-notes');
+    expect(currentSidebar()).toBe('NOTES');
+
+    goToUnit('unit-2');
+
+    expect(currentSidebar()).toBe('DISCUSSIONS');
+    expect(stored.sidebarId).toBe('DISCUSSIONS');
+  });
+
+  it('keeps a panel the learner opened after closing the sidebar on an earlier unit', () => {
+    const { goToUnit } = renderOnUnit([stubWidget('NOTES')], 'unit-1');
+    click('toggle-outline');
+    expect(currentSidebar()).toBe('null');
+
+    goToUnit('unit-2');
+    expect(currentSidebar()).toBe('null');
+    click('toggle-notes');
+    goToUnit('unit-3');
+
+    expect(currentSidebar()).toBe('NOTES');
+    expect(stored).toEqual({ sidebarId: 'NOTES', closedByUser: false });
+  });
 });
 
 describe('useSidebar', () => {
@@ -277,7 +490,7 @@ describe('the sidebar widget list', () => {
 
   // Every widget, available or not, in the order the provider holds them.
   const WidgetList = () => (
-    <span data-testid="widgets">{useAuxiliarySidebarWidgets().map(({ id }) => id).join(',')}</span>
+    <span data-testid="widgets">{useAuxiliarySidebarWidgets().widgets.map(({ id }) => id).join(',')}</span>
   );
   const widgetList = () => screen.getByTestId('widgets').textContent;
   const availableIds = () => screen.getByTestId('available-ids').textContent;
@@ -295,37 +508,39 @@ describe('the sidebar widget list', () => {
     slotId: auxiliarySidebarSlotId, relatedId, op: WidgetOperationTypes.OPTIONS, options,
   }]);
 
-  // Learning registers its own discussions widget, so it is in every list. It is not available here: the unit has
-  // no discussion topic.
-  const learningWidgets = discussionsSidebarWidgetId;
+  it('holds no widget of its own: only the panels other apps put in the slot', () => {
+    renderWithoutWidgets(<WidgetList />);
+
+    expect(widgetList()).toBe('');
+  });
 
   it('holds the panels in the order of the slot', () => {
     addSidebarWidgets([stubWidget('NOTES'), stubWidget('GLOSSARY')]);
     renderWithoutWidgets(<WidgetList />);
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES,GLOSSARY`);
+    expect(widgetList()).toBe('NOTES,GLOSSARY');
   });
 
   it('follows the slot operations a site reorders the panels with', () => {
-    addSidebarWidgets([stubWidget('NOTES')]);
+    addSidebarWidgets([stubWidget('NOTES', { isAvailable: () => false }), stubWidget('TOOLS')]);
     addSlotOperations([{
       slotId: auxiliarySidebarSlotId,
       id: 'GLOSSARY',
       op: WidgetOperationTypes.INSERT_BEFORE,
-      relatedId: discussionsSidebarWidgetId,
+      relatedId: 'NOTES',
       element: <div />,
     }]);
     renderInProvider();
 
-    expect(widgetList()).toBe(`GLOSSARY,${learningWidgets},NOTES`);
-    expect(availableIds()).toBe('GLOSSARY,NOTES');
+    expect(widgetList()).toBe('GLOSSARY,NOTES,TOOLS');
+    expect(availableIds()).toBe('GLOSSARY,TOOLS');
   });
 
   it('treats a panel with no options as always available', () => {
     addSidebarWidgets([{ id: 'NO_OPTIONS', noOptions: true }]);
     renderInProvider();
 
-    expect(widgetList()).toBe(`${learningWidgets},NO_OPTIONS`);
+    expect(widgetList()).toBe('NO_OPTIONS');
     expect(availableIds()).toBe('NO_OPTIONS');
   });
 
@@ -333,7 +548,7 @@ describe('the sidebar widget list', () => {
     setOptions('NO_PANEL', { isAvailable: () => true });
     renderWithoutWidgets(<WidgetList />);
 
-    expect(widgetList()).toBe(learningWidgets);
+    expect(widgetList()).toBe('');
   });
 
   it('drops a widget whose panel a site removes, with its provider', () => {
@@ -341,7 +556,6 @@ describe('the sidebar widget list', () => {
     addSidebarWidgets([stubWidget('NOTES', { Provider })]);
     addSlotOperations([
       { slotId: auxiliarySidebarSlotId, op: WidgetOperationTypes.REMOVE, relatedId: 'NOTES' },
-      { slotId: auxiliarySidebarSlotId, op: WidgetOperationTypes.REMOVE, relatedId: discussionsSidebarWidgetId },
     ]);
     renderWithoutWidgets(
       <SidebarProvider courseId={courseId} unitId={unitId}><WidgetList /></SidebarProvider>,
@@ -383,11 +597,11 @@ describe('the sidebar widget list', () => {
     setOptions('OLD_NOTES', { isAvailable: () => false });
     renderInProvider();
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES`);
+    expect(widgetList()).toBe('NOTES');
     expect(availableIds()).toBe('');
   });
 
-  it('hands on the same list until a widget or an option changes', () => {
+  it('hands on the same list, and the same key, until a widget or an option changes', () => {
     const lists = [];
     const Probe = () => {
       lists.push(useAuxiliarySidebarWidgets());
@@ -398,7 +612,8 @@ describe('the sidebar widget list', () => {
     rerender(<IntlProvider locale="en" messages={{}}><MemoryRouter><Probe /></MemoryRouter></IntlProvider>);
 
     expect(lists.length).toBeGreaterThan(1);
-    expect(new Set(lists).size).toBe(1);
+    expect(new Set(lists.map(({ widgets }) => widgets)).size).toBe(1);
+    expect(new Set(lists.map(({ key }) => key)).size).toBe(1);
   });
 
   it("takes no default content from the slot the provider is rendered in, which is not the panel slot", () => {
@@ -409,6 +624,6 @@ describe('the sidebar widget list', () => {
       </Slot>,
     );
 
-    expect(widgetList()).toBe(`${learningWidgets},NOTES`);
+    expect(widgetList()).toBe('NOTES');
   });
 });

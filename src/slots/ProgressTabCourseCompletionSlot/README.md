@@ -6,6 +6,7 @@
 
 * `courseId: string` - the ID of the current course.
 * `enableProgressGraph: boolean` - whether the progress graph is enabled for the course.
+* `targetUserId?: string` - the [Progress tab widget](../../widgets/ProgressTab/README.md)'s own `targetUserId` prop, passed down: the ID of the learner whose progress the tab shows. `undefined` when the tab was given none.
 
 ## Description
 

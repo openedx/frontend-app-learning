@@ -21,8 +21,8 @@ export { ProgressTab, type ProgressTabProps, progressTabWidgetId } from './widge
 export { LiveTab, type LiveTabProps, liveTabWidgetId } from './widgets/LiveTab';
 export { CoursewareTab, type CoursewareTabProps, coursewareTabWidgetId } from './widgets/CoursewareTab';
 
-// The auxiliary sidebar: the options a sidebar widget can set on its panel, the building blocks for its trigger and
-// panel, and Learning's own discussions widget.
+// The auxiliary sidebar: the options a sidebar widget can set on its panel, and the building blocks for its trigger
+// and panel.
 export {
   type AuxiliarySidebarWidgetOptions,
   type SidebarAvailabilityContext,
@@ -30,14 +30,12 @@ export {
 export { useSidebar } from './courseware/course/sidebar/useSidebar';
 export { default as SidebarBase } from './courseware/course/sidebar/common/SidebarBase';
 export { default as SidebarTriggerBase } from './courseware/course/sidebar/common/TriggerBase';
-export { discussionsSidebarWidgetId } from './widgets/DiscussionsSidebar/constants';
 
 // Default content a replacement widget can compose instead of reimplementing.
 export { default as ContentIFrame } from './courseware/course/sequence/Unit/ContentIFrame';
 export { getIFrameUrl } from './courseware/course/sequence/Unit/urls';
 export { default as UnitNavigation } from './courseware/course/sequence/sequence-navigation/UnitNavigation';
 export { CompletionIcon } from './courseware/course/sidebar/sidebars/course-outline/components/CompletionIcon';
-export { PathwayTabLink } from './pathways/pathway-tabs/PathwayTabLink';
 
 // Data a widget cannot get from its slot's props.
 export { useExamsData } from './course-home/progress-tab/hooks';

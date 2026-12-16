@@ -25,7 +25,6 @@ describe('PathwayAchievementsPage', () => {
     dataEngineeringAchievements.forEach(({ displayName }) => {
       expect(screen.getByText(displayName)).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: 'Achievements' })).toHaveClass('active');
     expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
     expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
   });
