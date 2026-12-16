@@ -1,12 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { IntlProvider } from '@openedx/frontend-base';
+import { IntlProvider, WidgetOperationTypes } from '@openedx/frontend-base';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 
 import { dataEngineering } from '@src/pathways/data/__fixtures__/pathways';
 import { pathwayQueryKeys } from '@src/pathways/data/apiHooks';
 import type { PathwayData } from '@src/pathways/data/types';
 import { createTestQueryClient, seedQueryData } from '@src/tests/queryClient';
+import { addSlotOperations } from '@src/tests/slots';
 
 import { PathwayTabsNavigation } from './PathwayTabsNavigation';
 
@@ -55,6 +56,19 @@ describe('PathwayTabsNavigation', () => {
       expect(link.classList.contains('active')).toBe(isActive);
       expect(link.getAttribute('aria-current')).toBe(isActive ? 'page' : null);
     });
+  });
+
+  it('renders the widgets of the extra content slot of the navigation bar, as the course tabs do', () => {
+    addSlotOperations([{
+      slotId: 'org.openedx.frontend.slot.header.courseNavigationBar.extraContent.v1',
+      id: 'org.example.widget',
+      op: WidgetOperationTypes.APPEND,
+      element: <span>Extra content</span>,
+    }]);
+
+    renderInHeader({ pathway: dataEngineering });
+
+    expect(screen.getByRole('navigation', { name: 'Pathway Material' })).toHaveTextContent('Extra content');
   });
 
   it('renders nothing and requests nothing while the page has not loaded the pathway', () => {
