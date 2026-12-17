@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useWindowSize } from '@openedx/paragon';
 
-const invisibleStyle = {
+export const invisibleStyle = {
   position: 'absolute',
   left: 0,
   pointerEvents: 'none',
