@@ -32,12 +32,14 @@ const UnitLinkWrapper: React.FC<Props> = ({
   const { handleUnitClick } = useCourseOutlineSidebar();
   const isPreview = useIsPreview();
   const link = getCoursewarePath(isPreview, courseId, sequenceId, id);
+  const isActiveUnit = id === activeUnitId;
 
   return (
     <Link
       to={link}
       className="row w-100 m-0 d-flex align-items-center text-gray-700"
       onClick={() => handleUnitClick({ activeUnitId, id })}
+      aria-current={isActiveUnit ? 'page' : undefined}
     >
       {children}
     </Link>
