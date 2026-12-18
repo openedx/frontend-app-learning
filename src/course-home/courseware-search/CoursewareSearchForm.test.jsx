@@ -8,11 +8,12 @@ import {
 import { render } from '@src/tests/render';
 import CoursewareSearchForm from './CoursewareSearchForm';
 
-function renderComponent(placeholder, onSubmit, onChange) {
+function renderComponent(placeholder, onSubmit, onChange, labelledBy) {
   const { container } = render(<CoursewareSearchForm
     placeholder={placeholder}
     onSubmit={onSubmit}
     onChange={onChange}
+    labelledBy={labelledBy}
   />);
   return container;
 }
@@ -50,6 +51,18 @@ describe('CoursewareSearchForm', () => {
       fireEvent.click(element);
       expect(onSubmitHandlerMock).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('should associate the input with an external label via aria-labelledby', async () => {
+    await act(async () => renderComponent(placeholderText, onSubmitHandlerMock, onChangeHandlerMock, 'external-id'));
+    const input = await screen.findByRole('searchbox');
+    expect(input).toHaveAttribute('aria-labelledby', 'external-id');
+  });
+
+  it('should not render a visually-hidden duplicate "Search" label', async () => {
+    await act(async () => renderComponent(placeholderText, onSubmitHandlerMock, onChangeHandlerMock, 'external-id'));
+    // Guards against re-introducing <SearchField.Label />, which renders an sr-only duplicate label.
+    expect(document.querySelector('label .sr-only')).toBeNull();
   });
 
   afterEach(() => {

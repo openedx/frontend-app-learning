@@ -107,6 +107,14 @@ describe('CoursewareSearch', () => {
       const section = screen.getByTestId('courseware-search-dialog');
       expect(section.style.getPropertyValue('--modal-top-position')).toBe(`${tabsTopPosition}px`);
     });
+
+    it('should expose the visible heading as the search input\'s accessible name', async () => {
+      renderComponent();
+      // The mocked showModal never opens the dialog, which hides its content from role queries.
+      screen.getByTestId('courseware-search-dialog').setAttribute('open', '');
+      const input = await screen.findByRole('searchbox', { name: /search this course/i });
+      expect(input).toBeInTheDocument();
+    });
   });
 
   describe('when clicking on the "Close" button', () => {
