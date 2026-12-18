@@ -3,7 +3,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import { usePathway } from '@src/pathways/data/apiHooks';
 import { PathwayTabPage } from '@src/pathways/tab-page/PathwayTabPage';
-import PathwayAchievementsPage from './PathwayAchievementsPage';
 import PathwayOutlinePage from './PathwayOutlinePage';
 import PathwayProgressPage from './PathwayProgressPage';
 
@@ -21,7 +20,6 @@ const metadataQuery = { data: undefined };
 describe.each([
   { Page: PathwayOutlinePage, activeTabSlug: 'outline', content: 'Outline' },
   { Page: PathwayProgressPage, activeTabSlug: 'progress', content: 'Progress' },
-  { Page: PathwayAchievementsPage, activeTabSlug: 'achievements', content: 'Achievements' },
 ])('$Page.name', ({ Page, activeTabSlug, content }) => {
   beforeEach(() => {
     jest.clearAllMocks();

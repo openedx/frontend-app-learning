@@ -2,16 +2,18 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import * as api from './api';
-import { useCoursePathways, usePathway } from './apiHooks';
+import { useCoursePathways, usePathway, usePathwayAchievements } from './apiHooks';
 import {
   courseIdWithPathways,
   courseIdWithoutPathways,
   dataEngineering,
+  dataEngineeringAchievements,
   machineLearning,
   pathwaysByCourse,
 } from './__fixtures__/pathways';
 
 const mockGetPathway = jest.spyOn(api, 'getPathway');
+const mockGetPathwayAchievements = jest.spyOn(api, 'getPathwayAchievements');
 const mockGetPathwaysByCourse = jest.spyOn(api, 'getPathwaysByCourse');
 
 const buildWrapper = () => {
@@ -27,6 +29,7 @@ const buildWrapper = () => {
 describe('course-pathways apiHooks', () => {
   beforeEach(() => {
     mockGetPathway.mockReset();
+    mockGetPathwayAchievements.mockReset();
     mockGetPathwaysByCourse.mockReset();
   });
 
@@ -105,6 +108,29 @@ describe('course-pathways apiHooks', () => {
       expect(result.current.fetchStatus).toBe('idle');
       expect(result.current.data).toBeUndefined();
       expect(mockGetPathway).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('usePathwayAchievements', () => {
+    const pathwayId = dataEngineering.pathway.id;
+
+    it('returns the achievements earned in the requested pathway', async () => {
+      mockGetPathwayAchievements.mockResolvedValue(dataEngineeringAchievements);
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathwayAchievements(pathwayId), { wrapper });
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
+      expect(result.current.data).toEqual(dataEngineeringAchievements);
+    });
+
+    it('does not request anything without a pathway', () => {
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathwayAchievements(undefined), { wrapper });
+
+      expect(result.current.fetchStatus).toBe('idle');
+      expect(result.current.data).toBeUndefined();
+      expect(mockGetPathwayAchievements).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,7 +1,7 @@
 import { appId } from '@src/constants';
 import { skipToken, useQuery } from '@tanstack/react-query';
 
-import { getPathway, getPathwaysByCourse } from './api';
+import { getPathway, getPathwayAchievements, getPathwaysByCourse } from './api';
 import type { PathwayData } from './types';
 
 export const coursePathwaysQueryKeys = {
@@ -12,6 +12,7 @@ export const coursePathwaysQueryKeys = {
 export const pathwayQueryKeys = {
   all: [appId, 'pathway'] as const,
   pathway: (pathwayId: string) => [...pathwayQueryKeys.all, pathwayId] as const,
+  achievements: (pathwayId: string) => [...pathwayQueryKeys.pathway(pathwayId), 'achievements'] as const,
 };
 
 // Pathways in which the learner is enrolled that include the given course.
@@ -27,4 +28,10 @@ export const usePathway = (pathwayId?: string, { enabled = true }: { enabled?: b
   queryKey: pathwayQueryKeys.pathway(pathwayId!),
   queryFn: pathwayId ? () => getPathway(pathwayId) : skipToken,
   enabled,
+});
+
+// The achievements the learner has earned in the given pathway.
+export const usePathwayAchievements = (pathwayId?: string) => useQuery({
+  queryKey: pathwayQueryKeys.achievements(pathwayId!),
+  queryFn: pathwayId ? () => getPathwayAchievements(pathwayId) : skipToken,
 });
