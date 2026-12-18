@@ -7,6 +7,7 @@ import {
 
 interface Params {
   courseId: string;
+  unitId?: string;
   shouldDisplayFullScreen: boolean;
   isInitiallySidebarOpen: boolean;
   getFirstAvailablePanel: () => string | null;
@@ -15,12 +16,13 @@ interface Params {
 /**
  * Calculate initial sidebar based on screen size and available widgets
  *
- * Manages ALL panels: DISCUSSIONS, UPGRADE, and COURSE_OUTLINE
+ * Manages ALL panels: the course outline, and the panels of the sidebar widgets
  * DESKTOP (>1200px): Auto-opens the first available panel, in the order of the auxiliary sidebar slot
  * MOBILE (<1200px): Respects localStorage, no auto-open
  */
 export function useInitialSidebar({
   courseId,
+  unitId,
   shouldDisplayFullScreen,
   isInitiallySidebarOpen,
   getFirstAvailablePanel,
@@ -54,10 +56,15 @@ export function useInitialSidebar({
 
     // Stored COURSE_OUTLINE or no stored preference: open the navigation sidebar.
     return WIDGETS.COURSE_OUTLINE;
+    // `unitId` is not read here, but storage is, and the learner's toggles change it between units: the choice is made
+    // again on every unit, from what is stored then. Without it, the choice made when the page loaded would stand, and
+    // useSidebarSync would pull the sidebar back to it on the next unit, over the panel the learner opened since.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     shouldDisplayFullScreen,
     isInitiallySidebarOpen,
     courseId,
+    unitId,
     getFirstAvailablePanel,
   ]);
 }

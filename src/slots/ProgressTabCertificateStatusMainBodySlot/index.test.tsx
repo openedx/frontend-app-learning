@@ -11,6 +11,7 @@ jest.mock('@src/course-home/progress-tab/certificate-status/CertificateStatus', 
 
 describe('ProgressTabCertificateStatusMainBodySlot', () => {
   const courseId = 'course-v1:edX+DemoX+Demo_Course';
+  const targetUserId = '42';
   const { innerWidth } = global;
   const wide = breakpoints.large.minWidth ?? 0;
   const narrow = wide - 1;
@@ -33,7 +34,10 @@ describe('ProgressTabCertificateStatusMainBodySlot', () => {
     expect(screen.queryByText('Certificate status')).not.toBeInTheDocument();
   });
 
-  it('passes its props to a widget that replaces the default content', () => {
+  it.each([
+    ['the learner', { courseId }],
+    ['another learner', { courseId, targetUserId }],
+  ])('passes its props to a widget that replaces the default content, for %s', (_name, props) => {
     global.innerWidth = narrow;
     const Widget = jest.fn<null, [object]>(() => null);
     addSlotOperations([{
@@ -44,9 +48,9 @@ describe('ProgressTabCertificateStatusMainBodySlot', () => {
       component: Widget,
     }]);
 
-    render(<ProgressTabCertificateStatusMainBodySlot courseId={courseId} />);
+    render(<ProgressTabCertificateStatusMainBodySlot {...props} />);
 
     expect(screen.queryByText('Certificate status')).not.toBeInTheDocument();
-    expect(Widget.mock.calls[0][0]).toEqual({ courseId });
+    expect(Widget.mock.calls[0][0]).toEqual(props);
   });
 });

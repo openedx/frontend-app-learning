@@ -42,7 +42,7 @@ describe('PathwayAchievements', () => {
   it('tells the learner they have no achievements yet, instead of the cards, without achievements', () => {
     renderComponent([]);
 
-    expect(screen.getByText('No achievements earned yet.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'No achievements earned yet.' })).toBeInTheDocument();
     expect(CertificateCard).not.toHaveBeenCalled();
   });
 });

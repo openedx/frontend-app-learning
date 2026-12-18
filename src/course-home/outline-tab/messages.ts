@@ -26,6 +26,16 @@ const messages = defineMessages({
     defaultMessage: 'Collapse all',
     description: 'Label for button to close all of the collapsible sections',
   },
+  collapseAllSections: {
+    id: 'learning.outline.altText.collapseAllSections',
+    defaultMessage: 'Collapse all sections',
+    description: 'Screen reader label for the button that closes all of the collapsible sections of the course outline. Must start with the visible "Collapse all" label.',
+  },
+  closeSection: {
+    id: 'learning.outline.altText.closeSection',
+    defaultMessage: 'Close section {sectionTitle}',
+    description: 'Screen reader label for the button that closes the given section of the course outline',
+  },
   completedAssignment: {
     id: 'learning.outline.completedAssignment',
     defaultMessage: 'Completed',
@@ -60,6 +70,11 @@ const messages = defineMessages({
     id: 'learning.outline.expandAll',
     defaultMessage: 'Expand all',
     description: 'Label for button to open all of the collapsible sections',
+  },
+  expandAllSections: {
+    id: 'learning.outline.altText.expandAllSections',
+    defaultMessage: 'Expand all sections',
+    description: 'Screen reader label for the button that opens all of the collapsible sections of the course outline. Must start with the visible "Expand all" label.',
   },
   goal: {
     id: 'learning.outline.goal',
@@ -107,9 +122,9 @@ const messages = defineMessages({
     description: 'Label of a link to more information',
   },
   openSection: {
-    id: 'learning.outline.altText.openSection',
-    defaultMessage: 'Open',
-    description: 'A button to open the given section of the course outline',
+    id: 'learning.outline.altText.openSectionWithTitle',
+    defaultMessage: 'Open section {sectionTitle}',
+    description: 'Screen reader label for the button that opens the given section of the course outline',
   },
   proctoringInfoPanel: {
     id: 'learning.proctoringPanel.header',

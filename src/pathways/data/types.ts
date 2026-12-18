@@ -8,8 +8,8 @@ export interface PathwayData {
     itemCount: number;
     category: string;
     categoryLabel: string;
-    categoryBackgroundColor?: string;
-    categoryTextColor?: string;
+    categoryBackgroundColor: string;
+    categoryTextColor: string;
   };
   progress?: {
     completedItemCount: number;
@@ -38,6 +38,7 @@ export interface PathwayAchievementData {
   credentialId: string;
   displayName: string;
   providerName: string;
+  // The day the learner completed it, as an ISO date without a time (YYYY-MM-DD)
   completedOn: string;
   certificateUrl: string;
   isOverarching: boolean;

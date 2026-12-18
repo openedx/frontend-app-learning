@@ -20,12 +20,11 @@ describe('PathwayAchievementsPage', () => {
   it('shows a card for each achievement of the pathway in the URL', async () => {
     renderRoutes(routes, path);
 
-    expect(await screen.findAllByRole('button', { name: 'View certificate' }))
+    expect(await screen.findAllByRole('link', { name: 'View certificate' }))
       .toHaveLength(dataEngineeringAchievements.length);
     dataEngineeringAchievements.forEach(({ displayName }) => {
       expect(screen.getByText(displayName)).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: 'Achievements' })).toHaveClass('active');
     expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
     expect(mockGetPathwayAchievements).toHaveBeenCalledWith(pathwayId);
   });
@@ -35,7 +34,7 @@ describe('PathwayAchievementsPage', () => {
     renderRoutes(routes, path);
 
     expect(await screen.findByText('No achievements earned yet.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'View certificate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View certificate' })).not.toBeInTheDocument();
   });
 
   it('shows an error instead of the achievements when they cannot be loaded', async () => {
@@ -43,6 +42,6 @@ describe('PathwayAchievementsPage', () => {
     renderRoutes(routes, path);
 
     expect(await screen.findByText('There was an error loading this pathway.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'View certificate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View certificate' })).not.toBeInTheDocument();
   });
 });

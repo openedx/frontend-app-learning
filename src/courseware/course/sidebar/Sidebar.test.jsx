@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { screen } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
 import AuxiliarySidebarSlot from '@src/slots/AuxiliarySidebarSlot';
 import AuxiliarySidebarTriggerSlot from '@src/slots/AuxiliarySidebarTriggerSlot';
 import { addSidebarWidgets } from '@src/tests/auxiliarySidebar';
@@ -10,7 +11,7 @@ import { SidebarProvider } from './SidebarContext';
 const courseId = 'course-v1:edX+Test+2024';
 const unitId = 'unit-1';
 
-const stubWidget = (id) => ({
+const stubWidget = (id, overrides = {}) => ({
   id,
   Panel: () => <div data-testid={`${id.toLowerCase()}-panel`}>{id} Content</div>,
   Trigger: () => (
@@ -19,13 +20,14 @@ const stubWidget = (id) => ({
     </SidebarTriggerBase>
   ),
   isAvailable: () => true,
+  ...overrides,
 });
 
-const widgets = [stubWidget('DISCUSSIONS'), stubWidget('NOTES')];
+const defaultWidgets = [stubWidget('DISCUSSIONS'), stubWidget('NOTES')];
 
 // The panel a widget renders is chosen by the provider's current sidebar; the tests drive it the
 // way a learner does, through a stored preference or the triggers.
-function renderSidebar() {
+function renderSidebar(widgets = defaultWidgets) {
   addSidebarWidgets(widgets);
   return render(
     <SidebarProvider courseId={courseId} unitId={unitId}>
@@ -62,6 +64,31 @@ describe('Sidebar', () => {
     const { container } = renderSidebar();
 
     expect(container.querySelector('[data-testid$="-panel"]')).not.toBeInTheDocument();
+  });
+
+  it('renders no panel for an open widget that is not available on the unit', () => {
+    window.localStorage.setItem(`sidebar.${courseId}`, JSON.stringify('NOTES'));
+    renderSidebar([stubWidget('DISCUSSIONS'), stubWidget('NOTES', { isAvailable: () => false })]);
+
+    expect(screen.queryByTestId('notes-panel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open NOTES' })).not.toBeInTheDocument();
+  });
+
+  it('renders the open panel once its widget becomes available', async () => {
+    let resolve;
+    const units = new Promise((done) => { resolve = done; });
+    // Available once a query, held pending until the test resolves it, lists the unit.
+    const useNotesAvailable = ({ unitId: id }) => !!useQuery({
+      queryKey: ['test', 'notedUnits'],
+      queryFn: () => units,
+    }).data?.includes(id);
+    window.localStorage.setItem(`sidebar.${courseId}`, JSON.stringify('NOTES'));
+    renderSidebar([stubWidget('NOTES', { isAvailable: useNotesAvailable })]);
+    expect(screen.queryByTestId('notes-panel')).not.toBeInTheDocument();
+
+    resolve([unitId]);
+
+    expect(await screen.findByTestId('notes-panel')).toBeInTheDocument();
   });
 
   it('switches panels when another trigger is clicked', async () => {

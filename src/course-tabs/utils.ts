@@ -8,7 +8,6 @@ const getTab = (tabs: TabMetadata[] | undefined, tabId: string) => tabs?.find(ta
 
 export const hasDatesTab = (tabs?: TabMetadata[]) => !!getTab(tabs, 'dates');
 export const hasProgressTab = (tabs?: TabMetadata[]) => !!getTab(tabs, 'progress');
-export const hasDiscussionTab = (tabs?: TabMetadata[]) => !!getTab(tabs, 'discussion');
 
 export const hasCourseOutlineTab = (tabs?: TabMetadata[]) => !!getTab(tabs, 'courseware');
 

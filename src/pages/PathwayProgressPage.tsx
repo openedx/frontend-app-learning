@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { usePathway, usePathwayAchievements, usePathwayProgress } from '@src/pathways/data/apiHooks';
 import { PATHWAY_TAB_SLUGS } from '@src/pathways/pathway-tabs/constants';
 import { PathwayProgress } from '@src/pathways/pathway-progress/PathwayProgress';
-import { TabPage } from '@src/pathways/tab-page/TabPage';
+import { PathwayTabPage } from '@src/pathways/tab-page/PathwayTabPage';
 
 const PathwayProgressPage = () => {
   const { pathwayId } = useParams() as { pathwayId: string };
@@ -13,7 +13,7 @@ const PathwayProgressPage = () => {
   const achievementsQuery = usePathwayAchievements(pathwayId);
 
   return (
-    <TabPage
+    <PathwayTabPage
       activeTabSlug={PATHWAY_TAB_SLUGS.PROGRESS}
       pathwayId={pathwayId}
       pathwayStatus={{ metadataQuery, tabDataQueries: [progressQuery, achievementsQuery] }}
@@ -26,7 +26,7 @@ const PathwayProgressPage = () => {
         grades={progressQuery.data?.grades ?? []}
         hasAchievements={!!achievementsQuery.data?.length}
       />
-    </TabPage>
+    </PathwayTabPage>
   );
 };
 

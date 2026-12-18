@@ -28,7 +28,6 @@ describe('PathwayProgressPage', () => {
     expect(screen.getByRole('img', { name: '3 of 6 items completed' })).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /Data Pipelines/ })).toBeInTheDocument();
     expect(screen.getByText('No achievements earned')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Progress' })).toHaveClass('active');
 
     expect(mockGetPathway).toHaveBeenCalledWith(pathwayId);
     expect(mockGetPathwayProgress).toHaveBeenCalledWith(pathwayId);

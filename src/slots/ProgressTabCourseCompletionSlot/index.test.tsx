@@ -10,6 +10,7 @@ jest.mock('@src/course-home/progress-tab/course-completion/CourseCompletion', ()
 
 describe('ProgressTabCourseCompletionSlot', () => {
   const courseId = 'course-v1:edX+DemoX+Demo_Course';
+  const targetUserId = '42';
 
   it('renders the course completion chart by default when the graph is enabled', () => {
     render(<ProgressTabCourseCompletionSlot courseId={courseId} enableProgressGraph />);
@@ -23,7 +24,10 @@ describe('ProgressTabCourseCompletionSlot', () => {
     expect(screen.queryByText('Course completion')).not.toBeInTheDocument();
   });
 
-  it('passes its props to a widget that replaces the default content', () => {
+  it.each([
+    ['the learner', { courseId, enableProgressGraph: true }],
+    ['another learner', { courseId, enableProgressGraph: true, targetUserId }],
+  ])('passes its props to a widget that replaces the default content, for %s', (_name, props) => {
     const Widget = jest.fn<null, [object]>(() => null);
     addSlotOperations([{
       slotId: progressTabCourseCompletionSlotId,
@@ -33,9 +37,9 @@ describe('ProgressTabCourseCompletionSlot', () => {
       component: Widget,
     }]);
 
-    render(<ProgressTabCourseCompletionSlot courseId={courseId} enableProgressGraph />);
+    render(<ProgressTabCourseCompletionSlot {...props} />);
 
     expect(screen.queryByText('Course completion')).not.toBeInTheDocument();
-    expect(Widget.mock.calls[0][0]).toEqual({ courseId, enableProgressGraph: true });
+    expect(Widget.mock.calls[0][0]).toEqual(props);
   });
 });
