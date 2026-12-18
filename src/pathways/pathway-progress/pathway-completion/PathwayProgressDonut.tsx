@@ -1,6 +1,6 @@
 import { useIntl } from '@openedx/frontend-base';
 
-import { PathwayProgressRing } from '../progress-ring/PathwayProgressRing';
+import { ProgressRing } from '@src/generic/progress-ring/ProgressRing';
 import messages from './messages';
 
 export interface PathwayProgressDonutProps {
@@ -13,7 +13,7 @@ export const PathwayProgressDonut = ({ completed, total }: PathwayProgressDonutP
   const percentage = total > 0 ? (completed / total) * 100 : 0;
 
   return (
-    <PathwayProgressRing
+    <ProgressRing
       className="learning-pathway-progress-donut"
       percentage={percentage}
       role="img"
@@ -23,6 +23,6 @@ export const PathwayProgressDonut = ({ completed, total }: PathwayProgressDonutP
         <text className="donut-count" x="21" y="22">{`${completed}/${total}`}</text>
         <text className="donut-label" x="21" y="27">{intl.formatMessage(messages.completed)}</text>
       </g>
-    </PathwayProgressRing>
+    </ProgressRing>
   );
 };

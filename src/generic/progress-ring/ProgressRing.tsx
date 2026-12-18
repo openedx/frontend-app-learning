@@ -6,23 +6,26 @@ const RADIUS = 15.91549430918954;
 // Strokes start at 3 o'clock; shifting them back a quarter of the circle starts them at 12 o'clock.
 const TOP_OFFSET = 25;
 
-export interface PathwayProgressRingProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
+export interface ProgressRingProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   percentage: number;
+  // The small ring is sized to sit next to a line of text, and has a thicker stroke to stay visible.
+  size?: 'sm';
   // Drawn in the center of the ring, in the 42x42 coordinates of its viewBox.
   children?: ReactNode;
 }
 
-export const PathwayProgressRing = ({
+export const ProgressRing = ({
   percentage,
+  size,
   className,
   children,
   ...props
-}: PathwayProgressRingProps) => {
+}: ProgressRingProps) => {
   const filled = Math.min(Math.max(percentage, 0), 100);
 
   return (
     <svg
-      className={classNames('learning-pathway-progress-ring', className)}
+      className={classNames('progress-ring', { 'progress-ring-sm': size === 'sm' }, className)}
       viewBox="0 0 42 42"
       {...props}
     >

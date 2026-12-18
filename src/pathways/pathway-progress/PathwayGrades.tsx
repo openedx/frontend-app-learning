@@ -1,11 +1,11 @@
 import { FormattedMessage, useIntl } from '@openedx/frontend-base';
 import { DataTable } from '@openedx/paragon';
 
+import { ProgressRing } from '@src/generic/progress-ring/ProgressRing';
 import type { GradeData } from '@src/pathways/data/types';
 
 import { Link } from 'react-router-dom';
 import messages from './messages';
-import { PathwayProgressRing } from './progress-ring/PathwayProgressRing';
 
 // The cells are defined outside of `PathwayGrades` so React does not remount them on every render.
 const PercentCell = ({ value }: { value: number }) => {
@@ -15,7 +15,7 @@ const PercentCell = ({ value }: { value: number }) => {
 
 const ProgressCell = ({ value }: { value: number }) => (
   <span className="d-flex align-items-center">
-    <PathwayProgressRing className="learning-pathway-progress-ring-sm mr-2" percentage={value} aria-hidden />
+    <ProgressRing size="sm" className="mr-2" percentage={value} aria-hidden />
     <PercentCell value={value} />
   </span>
 );
