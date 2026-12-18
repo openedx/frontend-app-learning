@@ -17,7 +17,7 @@ describe('CertificateCard', () => {
   it('shows the certificate details', () => {
     renderComponent(itemCertificate);
 
-    expect(screen.getByText(itemCertificate.displayName)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: itemCertificate.displayName })).toBeInTheDocument();
     expect(screen.getByText(itemCertificate.providerName)).toBeInTheDocument();
     expect(screen.getByText('Completed on Jul 2, 2026')).toBeInTheDocument();
     expect(screen.getByText(itemCertificate.credentialId)).toBeInTheDocument();

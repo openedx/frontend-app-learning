@@ -40,7 +40,7 @@ export const CertificateCard = ({
               <Icon src={Article} size="sm" className="text-info-800" />
               <FormattedMessage {...subtitle} values={{ categoryLabel }} />
             </Stack>
-            <h3 className="h5">{displayName}</h3>
+            <h2 className="h5">{displayName}</h2>
           </>
         )}
       />
