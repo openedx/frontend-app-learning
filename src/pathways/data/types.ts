@@ -49,6 +49,7 @@ export interface PathwayAchievementData {
 export interface PathwayItemData {
   id: string;
   displayName: string;
+  // The day the item ends, as an ISO date without a time (YYYY-MM-DD)
   endDate: string;
   hasCertificate: boolean;
   type: 'course';

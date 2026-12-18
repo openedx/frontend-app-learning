@@ -1,4 +1,4 @@
-import { FormattedMessage, useIntl } from '@openedx/frontend-base';
+import { FormattedDate, FormattedMessage, useIntl } from '@openedx/frontend-base';
 import {
   ActionRow, Button, Card, Icon, IconButton, Stack, useToggle,
 } from '@openedx/paragon';
@@ -29,7 +29,19 @@ const ItemCardTitleSection = ({ item }: { item: PathwayItemData }) => (
       <span>·</span>
       <FormattedMessage
         {...messages.itemEnds}
-        values={{ date: item.endDate }}
+        values={{
+          date: (
+            <FormattedDate
+              value={item.endDate}
+              day="numeric"
+              month="short"
+              year="numeric"
+              // `endDate` is a date without a time, which is read as midnight UTC. In the learner's
+              // own time zone it would show the day before anywhere west of UTC.
+              timeZone="UTC"
+            />
+          ),
+        }}
       />
       {item.hasCertificate && (
         <>

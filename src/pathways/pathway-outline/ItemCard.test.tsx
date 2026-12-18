@@ -24,6 +24,11 @@ describe('ItemCard', () => {
     expect(screen.queryByRole('button', { name: 'Show outline' })).not.toBeInTheDocument();
   });
 
+  it('shows the end date of the item', () => {
+    renderComponent(inProgressItem);
+    expect(screen.getByText(/Ends Dec 15, 2026/)).toBeInTheDocument();
+  });
+
   it('shows the status of a started item with its outline closed', () => {
     renderComponent(inProgressItem);
     expect(screen.getByText('In progress')).toBeInTheDocument();
