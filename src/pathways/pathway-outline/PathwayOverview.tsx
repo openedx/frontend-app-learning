@@ -1,5 +1,5 @@
 import { FormattedMessage } from '@openedx/frontend-base';
-import { Hyperlink, Icon } from '@openedx/paragon';
+import { Card, Hyperlink, Icon } from '@openedx/paragon';
 import { ArrowOutward } from '@openedx/paragon/icons';
 
 import { PathwayProgressDonut } from '../progress-donut/PathwayProgressDonut';
@@ -16,15 +16,17 @@ export const PathwayOverview = ({
   categoryLabel, completed, total, detailsUrl,
 }: PathwayOverviewProps) => (
   <>
-    <section className="bg-light-200 rounded raised-card p-4 text-center">
-      <h2 className="h4">
-        <FormattedMessage {...messages.overviewTitle} values={{ categoryLabel }} />
-      </h2>
-      <PathwayProgressDonut completed={completed} total={total} />
-      <p className="mt-3 mb-0">
-        <FormattedMessage {...messages.overviewCompletedCount} values={{ completed, total }} />
-      </p>
-    </section>
+    <Card variant="muted">
+      <Card.Section className="p-4 text-center">
+        <h2 className="h4">
+          <FormattedMessage {...messages.overviewTitle} values={{ categoryLabel }} />
+        </h2>
+        <PathwayProgressDonut completed={completed} total={total} />
+        <p className="mt-3 mb-0">
+          <FormattedMessage {...messages.overviewCompletedCount} values={{ completed, total }} />
+        </p>
+      </Card.Section>
+    </Card>
     {detailsUrl && (
       <Hyperlink
         destination={detailsUrl}

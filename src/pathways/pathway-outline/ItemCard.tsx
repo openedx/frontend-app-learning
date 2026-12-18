@@ -54,7 +54,7 @@ const ItemCardTitleSection = ({ item }: { item: PathwayItemData }) => (
 );
 
 const NotStartedItemCard = ({ item }: { item: PathwayItemData }) => (
-  <Card className="bg-light-200" orientation="horizontal">
+  <Card variant="muted" orientation="horizontal">
     <ItemCardTitleSection item={item} />
     <Card.Footer className="w-auto flex-shrink-0">
       <ActionRow>
