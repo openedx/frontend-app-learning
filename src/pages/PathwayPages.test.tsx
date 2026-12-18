@@ -4,7 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { usePathway } from '@src/pathways/data/apiHooks';
 import { PathwayTabPage } from '@src/pathways/tab-page/PathwayTabPage';
 import PathwayOutlinePage from './PathwayOutlinePage';
-import PathwayProgressPage from './PathwayProgressPage';
 
 jest.mock('@src/pathways/data/apiHooks', () => ({
   usePathway: jest.fn(),
@@ -19,7 +18,6 @@ const metadataQuery = { data: undefined };
 // The pathway pages render their content inside the PathwayTabPage
 describe.each([
   { Page: PathwayOutlinePage, activeTabSlug: 'outline', content: 'Outline' },
-  { Page: PathwayProgressPage, activeTabSlug: 'progress', content: 'Progress' },
 ])('$Page.name', ({ Page, activeTabSlug, content }) => {
   beforeEach(() => {
     jest.clearAllMocks();

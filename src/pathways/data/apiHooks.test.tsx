@@ -2,18 +2,22 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import * as api from './api';
-import { useCoursePathways, usePathway, usePathwayAchievements } from './apiHooks';
+import {
+  useCoursePathways, usePathway, usePathwayAchievements, usePathwayProgress,
+} from './apiHooks';
 import {
   courseIdWithPathways,
   courseIdWithoutPathways,
   dataEngineering,
   dataEngineeringAchievements,
+  dataEngineeringProgress,
   machineLearning,
   pathwaysByCourse,
 } from './__fixtures__/pathways';
 
 const mockGetPathway = jest.spyOn(api, 'getPathway');
 const mockGetPathwayAchievements = jest.spyOn(api, 'getPathwayAchievements');
+const mockGetPathwayProgress = jest.spyOn(api, 'getPathwayProgress');
 const mockGetPathwaysByCourse = jest.spyOn(api, 'getPathwaysByCourse');
 
 const buildWrapper = () => {
@@ -30,6 +34,7 @@ describe('course-pathways apiHooks', () => {
   beforeEach(() => {
     mockGetPathway.mockReset();
     mockGetPathwayAchievements.mockReset();
+    mockGetPathwayProgress.mockReset();
     mockGetPathwaysByCourse.mockReset();
   });
 
@@ -108,6 +113,29 @@ describe('course-pathways apiHooks', () => {
       expect(result.current.fetchStatus).toBe('idle');
       expect(result.current.data).toBeUndefined();
       expect(mockGetPathway).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('usePathwayProgress', () => {
+    const pathwayId = dataEngineeringProgress.id;
+
+    it('returns the progress in the requested pathway', async () => {
+      mockGetPathwayProgress.mockResolvedValue(dataEngineeringProgress);
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathwayProgress(pathwayId), { wrapper });
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(mockGetPathwayProgress).toHaveBeenCalledWith(pathwayId);
+      expect(result.current.data).toEqual(dataEngineeringProgress);
+    });
+
+    it('does not request anything without a pathway', () => {
+      const { wrapper } = buildWrapper();
+      const { result } = renderHook(() => usePathwayProgress(undefined), { wrapper });
+
+      expect(result.current.fetchStatus).toBe('idle');
+      expect(result.current.data).toBeUndefined();
+      expect(mockGetPathwayProgress).not.toHaveBeenCalled();
     });
   });
 
