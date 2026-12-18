@@ -60,7 +60,7 @@ export const CertificateCard = ({
                     <FormattedDate
                       value={completedOn}
                       day="numeric"
-                      month="short"
+                      month="numeric"
                       year="numeric"
                       // `completedOn` is a date without a time, which is read as midnight UTC. In the learner's
                       // own time zone it would show the day before anywhere west of UTC.
