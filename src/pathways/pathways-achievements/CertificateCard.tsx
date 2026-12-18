@@ -62,6 +62,8 @@ export const CertificateCard = ({
                       day="numeric"
                       month="short"
                       year="numeric"
+                      // `completedOn` is a date without a time, which is read as midnight UTC. In the learner's
+                      // own time zone it would show the day before anywhere west of UTC.
                       timeZone="UTC"
                     />
                   ),
