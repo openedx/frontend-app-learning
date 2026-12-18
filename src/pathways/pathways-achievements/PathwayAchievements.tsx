@@ -1,5 +1,7 @@
 import { FormattedMessage } from '@openedx/frontend-base';
-import { CardGrid, Icon } from '@openedx/paragon';
+import {
+  Card, CardGrid, Icon, Stack,
+} from '@openedx/paragon';
 import { CardMembership } from '@openedx/paragon/icons';
 
 import type { PathwayAchievementData } from '../data/types';
@@ -12,12 +14,16 @@ export interface PathwayAchievementsProps {
 }
 
 const NoAchievements = () => (
-  <div className="d-flex flex-column align-items-center justify-content-center text-center bg-light-200 py-5 px-3">
-    <Icon src={CardMembership} size="lg" className="text-info-800 mb-3" />
-    <p className="h4 mb-0">
-      <FormattedMessage {...messages.noAchievements} />
-    </p>
-  </div>
+  <Card variant="muted">
+    <Card.Section className="py-5.5 text-center">
+      <Stack gap={3} className="align-items-center">
+        <Icon src={CardMembership} size="lg" className="text-info-800" />
+        <h2 className="h3">
+          <FormattedMessage {...messages.noAchievements} />
+        </h2>
+      </Stack>
+    </Card.Section>
+  </Card>
 );
 
 export const PathwayAchievements = ({ achievements, categoryLabel }: PathwayAchievementsProps) => (
