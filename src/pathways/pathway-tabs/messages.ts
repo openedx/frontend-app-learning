@@ -9,7 +9,7 @@ const messages = defineMessages({
   home: {
     id: 'learning.pathways.tabs.home',
     defaultMessage: 'Outline',
-    description: 'Title of the pathway tab that shows the pathway outline, used when the pathway has no category',
+    description: 'Title of the pathway tab that shows the pathway outline, used while the pathway loads. Once it has loaded, the tab is titled with the label of the pathway category instead',
   },
   progress: {
     id: 'learning.pathways.tabs.progress',

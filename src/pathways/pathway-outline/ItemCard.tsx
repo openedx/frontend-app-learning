@@ -23,7 +23,7 @@ const ITEM_STATUS_COLORS: Record<StartedStatuses, string> = {
 
 const ItemCardTitleSection = ({ item }: { item: PathwayItemData }) => (
   <Card.Section>
-    <h3>{item.displayName}</h3>
+    <h2 className="h3">{item.displayName}</h2>
     <Stack direction="horizontal" gap={1}>
       <FormattedMessage {...getItemMessage(item.type).itemLabel} />
       <span>·</span>

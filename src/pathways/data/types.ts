@@ -69,10 +69,6 @@ export interface CourseSectionData {
   subsections: CourseSubsectionData[];
 }
 
-export interface PathwayOutlineData {
-  items: PathwayItemData[];
-}
-
 export type PathwaysByCourse = Record<string, PathwayData[]>;
 export type PathwayItemType = PathwayItemData['type'];
 export type PathwayItemStatus = PathwayItemData['status'];

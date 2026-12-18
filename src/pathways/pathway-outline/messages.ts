@@ -5,12 +5,12 @@ export const messages = defineMessages({
   itemEnds: {
     id: 'learning.pathways.outline.item.ends',
     defaultMessage: 'Ends {date}',
-    description: 'Label that show when the item ends',
+    description: 'Shows when an item of the pathway ends, next to its type. {date} is the formatted end date, for example "Dec 30, 2026"',
   },
   certificateAvailable: {
     id: 'learning.pathways.outline.item.certificate-available',
     defaultMessage: 'Certificate available',
-    description: 'Label that show if a certificate is available for the item',
+    description: 'Shown next to the end date of an item of the pathway when completing it earns a certificate',
   },
   // TODO: When the pathway includes items other than just the course, this message will need to be changed.
   // For now, I’m leaving it as is for convenience.
@@ -22,7 +22,7 @@ export const messages = defineMessages({
   overviewTitle: {
     id: 'learning.pathways.outline.overview.title',
     defaultMessage: '{categoryLabel} overview',
-    description: 'Title of the card that shows how many items of the pathway the learner has completed',
+    description: 'Title of the card that shows how many items of the pathway the learner has completed. {categoryLabel} is the singular label of the pathway category, for example "Bootcamp"',
   },
   // TODO: Same as `completeMessage`, it must change when the pathway includes items other than courses.
   overviewCompletedCount: {
@@ -33,7 +33,7 @@ export const messages = defineMessages({
   overviewDetailsLink: {
     id: 'learning.pathways.outline.overview.details-link',
     defaultMessage: 'About this {categoryLabel}',
-    description: 'Link below the overview card to the catalog page that describes the pathway',
+    description: 'Link below the overview card to the catalog page that describes the pathway. {categoryLabel} is the singular label of the pathway category in lowercase, for example "bootcamp"',
   },
   showItemOutline: {
     id: 'learning.pathways.outline.item.show-outline',
@@ -52,8 +52,8 @@ export const messages = defineMessages({
   },
   resumeAlertBtn: {
     id: 'learning.pathways.outline.resume.alert.btn',
-    defaultMessage: 'Resume {category}',
-    description: 'Label of the button that takes the learner to where they left off in the pathway. {category} is the pathway category, e.g. Bootcamp',
+    defaultMessage: 'Resume {categoryLabel}',
+    description: 'Label of the button that takes the learner to where they left off in the pathway. {categoryLabel} is the singular label of the pathway category, for example "Bootcamp"',
   },
   achievementsAlertTitle: {
     id: 'learning.pathways.outline.achievements.alert.title',

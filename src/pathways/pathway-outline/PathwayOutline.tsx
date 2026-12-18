@@ -35,7 +35,9 @@ const AchievementsAlert = ({ pathwayId }: { pathwayId: string }) => {
       ]}
     >
       <Alert.Heading>
-        <FormattedMessage {...messages.achievementsAlertTitle} />
+        <h2 className="h4 mb-0">
+          <FormattedMessage {...messages.achievementsAlertTitle} />
+        </h2>
       </Alert.Heading>
     </Alert>
   );
@@ -52,15 +54,15 @@ const ResumePathwayAlert = ({ categoryLabel, resumeUrl }: ResumePathwayAlertProp
       <Button key="resume" href={resumeUrl}>
         <FormattedMessage
           {...messages.resumeAlertBtn}
-          values={{ category: categoryLabel }}
+          values={{ categoryLabel }}
         />
       </Button>,
     ]}
   >
     <Alert.Heading>
-      <span className="h3">
+      <h2 className="h3 mb-0">
         <FormattedMessage {...messages.resumeAlertTitle} />
-      </span>
+      </h2>
     </Alert.Heading>
   </Alert>
 );
@@ -81,7 +83,7 @@ export const PathwayOutline = ({
         <h1 className="mb-0">
           {pathway?.content.displayName}
         </h1>
-        {pathway?.categoryLabel && (
+        {pathway && (
           <CategoryBadge
             categoryLabel={pathway.categoryLabel}
             categoryBackgroundColor={pathway.categoryBackgroundColor}

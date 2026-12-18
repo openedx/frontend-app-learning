@@ -1,8 +1,7 @@
-import { ReactElement } from 'react';
 import { Badge } from '@openedx/paragon';
 
 export interface CategoryBadgeProps {
-  categoryLabel: string | ReactElement;
+  categoryLabel: string;
   categoryBackgroundColor: string;
   categoryTextColor: string;
 }

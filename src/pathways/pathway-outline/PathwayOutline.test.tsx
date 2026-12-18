@@ -35,7 +35,7 @@ describe('PathwayOutline', () => {
     expect(screen.getByRole('heading', { level: 1, name: dataEngineering.pathway.content.displayName }))
       .toBeInTheDocument();
     dataEngineeringItems.forEach(({ displayName }) => {
-      expect(screen.getByText(displayName)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: displayName })).toBeInTheDocument();
     });
   });
 
@@ -49,14 +49,15 @@ describe('PathwayOutline', () => {
   it('links to where the learner left off when there is something to resume', () => {
     renderComponent({ resumeUrl });
 
-    expect(screen.getByText('Pick up where you left off')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Pick up where you left off' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Resume Bootcamp' })).toHaveAttribute('href', resumeUrl);
   });
 
   it('links to the new achievements, and marks them as seen when followed', async () => {
     renderComponent({ hasNewAchievements: true });
 
-    expect(screen.getByText('Congratulations! You have achievements available.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Congratulations! You have achievements available.' }))
+      .toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'View achievements' });
     expect(link).toHaveAttribute('href', `/learning/pathway/${pathwayId}/achievements`);
 
