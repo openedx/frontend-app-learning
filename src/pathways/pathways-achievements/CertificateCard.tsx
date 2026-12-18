@@ -3,7 +3,7 @@ import {
   Button, Card, Icon, Stack,
 } from '@openedx/paragon';
 import { Article } from '@openedx/paragon/icons';
-import { FormattedDate, FormattedMessage } from '@openedx/frontend-base';
+import { FormattedDate, FormattedMessage, getSiteConfig } from '@openedx/frontend-base';
 
 import type { PathwayAchievementData } from '@src/pathways/data/types';
 
@@ -18,6 +18,7 @@ export const CertificateCard = ({
   displayName,
   providerName,
   completedOn,
+  certificateUrl,
   isOverarching,
   categoryLabel,
 }: CertificateCardProps) => {
@@ -69,7 +70,9 @@ export const CertificateCard = ({
             </div>
           </div>
           <div>
-            <Button size="sm"><FormattedMessage {...messages.viewCertificateButton} /></Button>
+            <Button size="sm" href={`${getSiteConfig().lmsBaseUrl}${certificateUrl}`}>
+              <FormattedMessage {...messages.viewCertificateButton} />
+            </Button>
           </div>
         </Stack>
       </Card.Section>

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { IntlProvider } from '@openedx/frontend-base';
+import { IntlProvider, getSiteConfig } from '@openedx/frontend-base';
 
 import { dataEngineeringAchievements } from '@src/pathways/data/__fixtures__/pathways';
 
@@ -21,7 +21,16 @@ describe('CertificateCard', () => {
     expect(screen.getByText(itemCertificate.providerName)).toBeInTheDocument();
     expect(screen.getByText('Completed on Jul 2, 2026')).toBeInTheDocument();
     expect(screen.getByText(itemCertificate.credentialId)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View certificate' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View certificate' })).toBeInTheDocument();
+  });
+
+  it('links to the certificate in the LMS', () => {
+    renderComponent(itemCertificate);
+
+    expect(screen.getByRole('link', { name: 'View certificate' })).toHaveAttribute(
+      'href',
+      `${getSiteConfig().lmsBaseUrl}${itemCertificate.certificateUrl}`,
+    );
   });
 
   it('names the pathway category in the certificate of the pathway itself', () => {
