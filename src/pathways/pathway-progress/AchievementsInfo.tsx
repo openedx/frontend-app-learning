@@ -22,9 +22,9 @@ export const AchievementsInfo = ({ pathwayId, categoryLabel, hasAchievements }: 
   return (
     <Card variant="muted">
       <Card.Section className="p-4">
-        <p className="h4">
+        <h2 className="h4">
           <FormattedMessage {...title} />
-        </p>
+        </h2>
         <p className="small">
           <FormattedMessage {...description} values={{ categoryLabel }} />
         </p>

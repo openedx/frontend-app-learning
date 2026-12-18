@@ -14,12 +14,12 @@ const messages = defineMessages({
   completionTitle: {
     id: 'learning.pathways.progress.completion.title',
     defaultMessage: '{categoryLabel} completion',
-    description: 'Title of the Completion section',
+    description: 'Title of the section with how many items of the pathway the learner has completed. {categoryLabel} is the singular label of the pathway category, for example "Bootcamp"',
   },
   completionDescription: {
     id: 'learning.pathways.progress.completion.description',
     defaultMessage: 'This represents how many items you have completed in this {categoryLabel}.',
-    description: 'Description of the Completion section',
+    description: 'Description of the section with how many items of the pathway the learner has completed. {categoryLabel} is the singular label of the pathway category, for example "Bootcamp"',
   },
 });
 

@@ -16,7 +16,7 @@ describe('AchievementsInfo', () => {
   it('links to the pathway achievements when the learner has some', () => {
     renderComponent(true);
 
-    expect(screen.getByText('Achievements available')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Achievements available' })).toBeInTheDocument();
     expect(screen.getByText(
       "Showcase your certificates on LinkedIn, or your resume today. Access your Bootcamp's achievements below.",
     )).toBeInTheDocument();
@@ -27,7 +27,7 @@ describe('AchievementsInfo', () => {
   it('tells the learner there are no achievements yet, without a link', () => {
     renderComponent(false);
 
-    expect(screen.getByText('No achievements earned')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'No achievements earned' })).toBeInTheDocument();
     expect(screen.getByText('No certificates earned yet.')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });

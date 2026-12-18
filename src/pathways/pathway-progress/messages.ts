@@ -64,7 +64,7 @@ const messages = defineMessages({
   achievementsInfoDescription: {
     id: 'learning.pathways.progress.achievements-info.description',
     defaultMessage: "Showcase your certificates on LinkedIn, or your resume today. Access your {categoryLabel}'s achievements below.",
-    description: 'Description of the achievements info card',
+    description: 'Description of the achievements info card, shown when the learner has earned certificates in the pathway. {categoryLabel} is the singular label of the pathway category, for example "Bootcamp"',
   },
   achievementsInfoButton: {
     id: 'learning.pathways.progress.achievements-info.button',
