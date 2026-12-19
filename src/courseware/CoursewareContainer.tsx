@@ -55,7 +55,9 @@ const CoursewareContent = ({
       return;
     }
     handledUnitId.current = routeUnitId;
-    if (isSequenceLoaded && sequence?.saveUnitPosition && routeUnitId) {
+    // The `first` and `last` markers are not units of the sequence: their redirect lands on one,
+    // which saves the position then. Saving here would post the marker's -1 index as position 0.
+    if (isSequenceLoaded && sequence?.saveUnitPosition && routeUnitId && sequence.unitIds.includes(routeUnitId)) {
       saveSequencePosition(courseId, sequenceId, sequence.unitIds.indexOf(routeUnitId));
     }
   }, [courseId, isSequenceLoaded, routeUnitId, saveSequencePosition, sequence?.saveUnitPosition, sequence?.unitIds, sequenceId]);
