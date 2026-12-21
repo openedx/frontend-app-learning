@@ -13,6 +13,8 @@
 @use "./courseware/course/sidebar/common/SidebarBase";
 @use "./courseware/course/sidebar/sidebars/course-outline/CourseOutlineTray";
 @use "./generic/info-strip/InfoStrip";
+@use "./generic/progress-ring/ProgressRing";
+@use "./pathways/pathway-progress/pathway-completion/PathwayProgressDonut";
 @use "./product-tours/newUserCourseHomeTour/NewUserCourseHomeTourModal";
 @use "./shared/streak-celebration/StreakCelebrationModal";
 
