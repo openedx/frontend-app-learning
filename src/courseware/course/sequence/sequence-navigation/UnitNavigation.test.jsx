@@ -51,6 +51,34 @@ describe('Unit Navigation', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
+  describe('when the entrance exam has not been passed', () => {
+    const renderWithExam = (isStaff) => {
+      const metadata = Factory.build('courseMetadata', {
+        entrance_exam_data: { entrance_exam_enabled: true, entrance_exam_passed: false },
+      });
+      const { courseId, sequenceId } = mockCourseRequests({
+        courseMetadata: metadata,
+        courseHomeMetadata: Factory.build('courseHomeMetadata', { id: metadata.id, is_staff: isStaff }),
+        unitBlocks,
+      });
+      renderInCourseware(<UnitNavigation {...mockData} sequenceId={sequenceId} />, { courseId, sequenceId });
+    };
+
+    it('disables both buttons for learners', async () => {
+      renderWithExam(false);
+
+      expect(await screen.findByRole('button', { name: /previous/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /next/i })).toBeDisabled();
+    });
+
+    it('lets staff move between units', async () => {
+      renderWithExam(true);
+
+      expect(await screen.findByRole('link', { name: /previous/i })).toHaveAttribute('href', expect.stringContaining(unitBlocks[0].id));
+      expect(screen.getByRole('link', { name: /next/i })).toHaveAttribute('href', expect.stringContaining(unitBlocks[2].id));
+    });
+  });
+
   it('handles the clicks', async () => {
     const user = userEvent.setup();
     const onClickPrevious = jest.fn();

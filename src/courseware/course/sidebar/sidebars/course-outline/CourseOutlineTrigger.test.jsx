@@ -1,8 +1,9 @@
+import { Factory } from 'rosie';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { breakpoints } from '@openedx/paragon';
 
-import { mockCourseRequests } from '@src/tests/courseware';
+import { mockCourseRequests, renderInCourseware } from '@src/tests/courseware';
 import { render } from '@src/tests/render';
 import SidebarState from '@src/tests/SidebarState';
 import { SidebarProvider } from '../../SidebarContext';
@@ -12,6 +13,7 @@ import messages from './messages';
 
 describe('<CourseOutlineTrigger />', () => {
   let courseId;
+  let sequenceId;
   let unitId;
 
   const { innerWidth: originalInnerWidth } = window;
@@ -23,7 +25,7 @@ describe('<CourseOutlineTrigger />', () => {
   });
 
   const initTestStore = (options) => {
-    ({ courseId, unitId } = mockCourseRequests(options));
+    ({ courseId, sequenceId, unitId } = mockCourseRequests(options));
   };
 
   const toggleButton = () => screen.queryByRole('button', { name: messages.toggleCourseOutlineTrigger.defaultMessage });
@@ -76,6 +78,29 @@ describe('<CourseOutlineTrigger />', () => {
     renderWithProvider();
 
     expect(toggleButton()).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { isStaff: false, visible: false },
+    { isStaff: true, visible: true },
+  ])('when the entrance exam has not been passed and isStaff is $isStaff, trigger visible: $visible', async ({ isStaff, visible }) => {
+    const courseMetadata = Factory.build('courseMetadata', {
+      entrance_exam_data: { entrance_exam_enabled: true, entrance_exam_passed: false },
+    });
+    initTestStore({
+      courseMetadata,
+      courseHomeMetadata: Factory.build('courseHomeMetadata', { id: courseMetadata.id, is_staff: isStaff }),
+    });
+    renderInCourseware(
+      <SidebarProvider courseId={courseId} unitId={unitId} widgets={[]}>
+        <CourseOutlineTrigger isMobileView />
+        <SidebarState />
+      </SidebarProvider>,
+      { courseId, sequenceId, unitId },
+    );
+
+    await screen.findByTestId('current-sidebar');
+    expect(!!toggleButton()).toBe(visible);
   });
 
   it('changes current sidebar value on click', async () => {
