@@ -13,6 +13,7 @@ export const messageTypes = {
   resize: 'plugin.resize',
   videoFullScreen: 'plugin.videoFullScreen',
   autoAdvance: 'plugin.autoAdvance',
+  visibilityRequest: 'unit.visibilityStatusRequest',
 } as const;
 
 export const eventTypes = {

@@ -56,6 +56,23 @@ const useIFrameBehavior = ({
     }
   }, [id, onLoaded, iframeHeight, hasLoaded]);
 
+  // Send visibility status to the iframe. It's used to mark XBlocks as viewed.
+  const updateIframeVisibility = () => {
+    const iframeElement = document.getElementById(elementId) as HTMLIFrameElement | null;
+    const rect = iframeElement?.getBoundingClientRect();
+    const visibleInfo = {
+      type: 'unit.visibilityStatus',
+      data: {
+        topPosition: rect?.top,
+        viewportHeight: window.innerHeight,
+      },
+    };
+    iframeElement?.contentWindow?.postMessage(
+      visibleInfo,
+      getSiteConfig().lmsBaseUrl,
+    );
+  };
+
   const receiveMessage = React.useCallback(({ data }: MessageEvent) => {
     const { type, payload } = data;
     if (type === messageTypes.resize) {
@@ -87,6 +104,9 @@ const useIFrameBehavior = ({
       if (!isLastUnit && nextLink) {
         navigate(nextLink);
       }
+    } else if (type === messageTypes.visibilityRequest) {
+      // The unit started tracking which blocks are viewed. This can be well before its iframe has fully loaded.
+      updateIframeVisibility();
     }
   }, [
     id,
@@ -100,23 +120,6 @@ const useIFrameBehavior = ({
   ]);
 
   useEventListener('message', receiveMessage);
-
-  // Send visibility status to the iframe. It's used to mark XBlocks as viewed.
-  const updateIframeVisibility = () => {
-    const iframeElement = document.getElementById(elementId) as HTMLIFrameElement | null;
-    const rect = iframeElement?.getBoundingClientRect();
-    const visibleInfo = {
-      type: 'unit.visibilityStatus',
-      data: {
-        topPosition: rect?.top,
-        viewportHeight: window.innerHeight,
-      },
-    };
-    iframeElement?.contentWindow?.postMessage(
-      visibleInfo,
-      getSiteConfig().lmsBaseUrl,
-    );
-  };
 
   // Set up visibility tracking event listeners.
   React.useEffect(() => {

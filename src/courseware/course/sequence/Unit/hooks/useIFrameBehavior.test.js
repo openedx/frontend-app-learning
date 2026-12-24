@@ -266,6 +266,18 @@ describe('useIFrameBehavior hook', () => {
           expect(setWindowTopOffset).toHaveBeenCalledWith(null);
         });
       });
+      describe('visibility request message', () => {
+        it('replies with the visibility before the iframe has loaded', () => {
+          mockState({ ...defaultStateVals, hasLoaded: false });
+          renderHook(() => useIFrameBehavior(props));
+          const { cb } = useEventListener.mock.calls[0][1];
+          cb({ data: { type: messageTypes.visibilityRequest } });
+          expect(postMessage).toHaveBeenCalledWith(
+            { type: 'unit.visibilityStatus', data: { topPosition: 100, viewportHeight: 800 } },
+            config.lmsBaseUrl,
+          );
+        });
+      });
       describe('offset message', () => {
         it('scrolls to data offset', () => {
           const offsetTop = 44;
