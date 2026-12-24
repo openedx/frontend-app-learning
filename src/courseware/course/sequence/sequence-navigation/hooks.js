@@ -3,6 +3,7 @@ import { breakpoints, useWindowSize } from '@openedx/paragon';
 import {
   useCoursewareMetadata, useIsCourseLoaded, useIsPreview, useSequenceIds, useSequenceMetadata,
 } from '@src/courseware/data/apiHooks';
+import { useCourseHomeMeta } from '@src/course-home/data/apiHooks';
 import { getCourseExitUrl, getCoursewarePath } from '@src/courseware/urls';
 import { useSidebar } from '../../sidebar/SidebarContext';
 import { useCourseId } from '@src/generic/course-params';
@@ -17,6 +18,7 @@ export function useSequenceNavigationMetadata(currentSequenceId, currentUnitId) 
   const {
     entranceExamData: { entranceExamPassed } = {},
   } = useCoursewareMetadata(courseId, { enabled: false }).data ?? {};
+  const isStaff = useCourseHomeMeta(courseId, { enabled: false }).data?.isStaff;
   const sequenceQuery = useSequenceMetadata(currentSequenceId, { enabled: false });
   const sequence = sequenceQuery.data?.sequence;
 
@@ -30,8 +32,9 @@ export function useSequenceNavigationMetadata(currentSequenceId, currentUnitId) 
     };
   }
 
-  // if entrance exam is not passed then we should treat this as 1st and last unit
-  if (entranceExamPassed === false) {
+  // if entrance exam is not passed then we should treat this as 1st and last unit.
+  // Staff can open the whole course without passing it.
+  if (entranceExamPassed === false && !isStaff) {
     return {
       isFirstUnit: true,
       isLastUnit: true,

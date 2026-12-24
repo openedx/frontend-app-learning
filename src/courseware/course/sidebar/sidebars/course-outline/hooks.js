@@ -4,6 +4,7 @@ import {
 import { sendTrackEvent, sendTrackingLogEvent } from '@openedx/frontend-base';
 import { breakpoints } from '@openedx/paragon';
 
+import { useCourseHomeMeta } from '@src/course-home/data/apiHooks';
 import { useCourseId, useSequenceId } from '@src/generic/course-params';
 
 import {
@@ -26,6 +27,8 @@ export const useCourseOutlineSidebar = () => {
   const { sections = {}, sequences = {}, units = {} } = outlineQuery.data ?? {};
   const coursewareMetadata = useCoursewareMetadata(courseId, { enabled: false }).data;
 
+  const isStaff = useCourseHomeMeta(courseId, { enabled: false }).data?.isStaff;
+
   const {
     unitId,
     currentSidebar,
@@ -41,7 +44,7 @@ export const useCourseOutlineSidebar = () => {
     entranceExamEnabled,
     entranceExamPassed,
   } = coursewareMetadata?.entranceExamData || {};
-  const isActiveEntranceExam = entranceExamEnabled && !entranceExamPassed;
+  const isActiveEntranceExam = entranceExamEnabled && !entranceExamPassed && !isStaff;
 
   const collapseSidebar = () => {
     toggleSidebar(null);
