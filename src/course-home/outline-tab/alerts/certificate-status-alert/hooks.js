@@ -33,6 +33,7 @@ function useCertificateStatusAlert(courseId) {
   const {
     isEnrolled,
     org,
+    userTimezone,
   } = useCourseHomeMeta(courseId, { enabled: false }).data ?? {};
 
   const {
@@ -42,7 +43,6 @@ function useCertificateStatusAlert(courseId) {
     certData,
     hasEnded,
     userHasPassingGrade,
-    userTimezone,
     enrollmentMode,
   } = useOutlineTabData(courseId, { enabled: false }).data;
 

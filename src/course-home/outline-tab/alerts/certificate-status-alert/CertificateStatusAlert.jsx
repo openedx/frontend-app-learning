@@ -56,8 +56,8 @@ const CertificateStatusAlert = ({ payload }) => {
     switch (certStatus) {
       case CERT_STATUS_TYPE.EARNED_NOT_AVAILABLE: {
         const timezoneFormatArgs = userTimezone ? { timeZone: userTimezone } : {};
-        const certificateAvailableDateFormatted = <FormattedDate value={certificateAvailableDate} day="numeric" month="long" year="numeric" />;
-        const courseEndDateFormatted = <FormattedDate value={courseEndDate} day="numeric" month="long" year="numeric" />;
+        const certificateAvailableDateFormatted = <FormattedDate value={certificateAvailableDate} day="numeric" month="long" year="numeric" {...timezoneFormatArgs} />;
+        const courseEndDateFormatted = <FormattedDate value={courseEndDate} day="numeric" month="long" year="numeric" {...timezoneFormatArgs} />;
         alertProps.header = intl.formatMessage(certMessages.certStatusEarnedNotAvailableHeader);
         alertProps.body = (
           <p>
@@ -70,7 +70,6 @@ const CertificateStatusAlert = ({ payload }) => {
                 courseEndDateFormatted,
                 certificateAvailableDate: certificateAvailableDateFormatted,
               }}
-              {...timezoneFormatArgs}
             />
           </p>
         );

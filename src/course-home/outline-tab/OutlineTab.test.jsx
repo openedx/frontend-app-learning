@@ -886,6 +886,32 @@ describe('Outline Tab', () => {
         const node = await screen.findByText('This course is ending', { exact: false });
         expect(node.textContent).toMatch(/.* at .*/); // same day uses "at" before date
       });
+
+      it('formats the course end date in the user_timezone from the course metadata', async () => {
+        // Tests run in UTC, so a non-UTC preference distinguishes the preference
+        // from the browser fallback. 20:00 UTC is 05:00 the next day in
+        // Asia/Tokyo, so the two zones put the course end on different days.
+        const endDate = new Date();
+        endDate.setUTCDate(endDate.getUTCDate() + 7);
+        endDate.setUTCHours(20, 0, 0, 0);
+        const format = (timeZone) => new Intl.DateTimeFormat('en-US', {
+          day: 'numeric', month: 'short', timeZone, year: 'numeric',
+        }).format(endDate);
+        setMetadata({ is_enrolled: true, user_timezone: 'Asia/Tokyo' });
+        setTabData({}, {
+          date_blocks: [
+            {
+              date_type: 'course-end-date',
+              date: endDate.toISOString(),
+              title: 'End',
+            },
+          ],
+        });
+        await fetchAndRender();
+        const node = await screen.findByText('This course is ending', { exact: false });
+        expect(node.textContent).toContain(format('Asia/Tokyo'));
+        expect(node.textContent).not.toContain(format('UTC'));
+      });
     });
 
     describe('Certificate Available Alert', () => {
@@ -917,6 +943,38 @@ describe('Outline Tab', () => {
         });
         await fetchAndRender();
         expect(await screen.findByText('Your grade and certificate status will be available soon.')).toBeInTheDocument();
+      });
+      it('formats the certificate dates in the user_timezone from the course metadata', async () => {
+        // Tests run in UTC, so a non-UTC preference distinguishes the preference
+        // from the browser fallback. 20:00 UTC is 05:00 the next day in
+        // Asia/Tokyo, so the two zones put each date on a different day.
+        setMetadata({ is_enrolled: true, user_timezone: 'Asia/Tokyo' });
+        setTabData({
+          cert_data: {
+            cert_status: CERT_STATUS_TYPE.EARNED_NOT_AVAILABLE,
+            cert_web_view_url: null,
+            certificate_available_date: '2030-04-10T20:00:00Z',
+          },
+        }, {
+          date_blocks: [
+            {
+              date_type: 'course-end-date',
+              date: '2030-04-01T20:00:00Z',
+              title: 'End',
+            },
+            {
+              date_type: 'certificate-available-date',
+              date: '2030-04-10T20:00:00Z',
+              title: 'Cert Available',
+            },
+          ],
+        });
+        await fetchAndRender();
+        const node = await screen.findByText('This course ends on', { exact: false });
+        expect(node.textContent).toContain('April 2, 2030');
+        expect(node.textContent).toContain('April 11, 2030');
+        expect(node.textContent).not.toContain('April 1, 2030');
+        expect(node.textContent).not.toContain('April 10, 2030');
       });
       it('renders verification alert', async () => {
         const now = new Date();
