@@ -21,8 +21,8 @@ const StartOrResumeCourseCard = () => {
     resumeCourse: {
       hasVisitedCourse,
       url: resumeCourseUrl,
-    },
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+    } = {},
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
 
   if (!resumeCourseUrl) {
     return null;

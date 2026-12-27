@@ -117,6 +117,17 @@ describe('Outline Tab', () => {
       });
       expect(await screen.findByTestId('private-course-alert')).toBeInTheDocument();
     });
+
+    it('renders the page without the outline for a denied learner when the outline request fails (no crash)', async () => {
+      setMetadata({ course_access: { has_access: false, error_code: 'authentication_required' }, is_enrolled: false });
+      axiosMock.onGet(outlineUrl).reply(500);
+
+      await fetchAndRender();
+
+      expect(await screen.findByTestId('private-course-alert')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, hidden: true })).toHaveTextContent('Demonstration Course');
+      expect(screen.queryByRole('button', { name: 'Expand all sections' })).not.toBeInTheDocument();
+    });
   });
 
   describe('Course Outline', () => {
