@@ -1,3 +1,4 @@
+import { Factory } from 'rosie';
 import { getAnalyticsService, getSiteConfig } from '@openedx/frontend-base';
 import { MemoryRouter } from 'react-router-dom';
 import { screen, waitFor } from '@testing-library/react';
@@ -122,6 +123,53 @@ describe('<SidebarUnit />', () => {
         tab_count: 1,
         target_id: unit.id,
         target_tab: 1,
+        widget_placement: 'left',
+      };
+
+      await user.click(screen.getByText(unit.title));
+
+      expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.sequence.tab_selected', logData);
+      expect(sendTrackingLogEvent).toHaveBeenCalledWith('edx.ui.lms.sequence.tab_selected', logData);
+    });
+
+    it('sends log event without current tab fields when there is no active unit', async () => {
+      const user = userEvent.setup();
+      await initTestData();
+      await renderWithProvider({ activeUnitId: undefined });
+      const logData = {
+        id: undefined,
+        target_id: unit.id,
+        target_tab: 1,
+        target_tab_count: 1,
+        widget_placement: 'left',
+      };
+
+      await user.click(screen.getByText(unit.title));
+
+      expect(sendTrackEvent).toHaveBeenCalledWith('edx.ui.lms.sequence.tab_selected', logData);
+      expect(sendTrackingLogEvent).toHaveBeenCalledWith('edx.ui.lms.sequence.tab_selected', logData);
+    });
+
+    it('reports target fields from the target sequence when clicking into another sequence', async () => {
+      const user = userEvent.setup();
+      const targetUnit = Factory.build('block', { type: 'vertical' });
+      const targetSibling = Factory.build('block', { type: 'vertical' });
+      const activeUnit = Factory.build('block', { type: 'vertical' });
+      await initTestData({
+        unitBlocks: [targetUnit, targetSibling, activeUnit],
+        sequenceBlocks: [
+          Factory.build('block', { type: 'sequential', children: [targetUnit.id, targetSibling.id] }),
+          Factory.build('block', { type: 'sequential', children: [activeUnit.id] }),
+        ],
+      });
+      await renderWithProvider({ activeUnitId: activeUnit.id });
+      const logData = {
+        id: activeUnit.id,
+        current_tab: 1,
+        tab_count: 1,
+        target_id: unit.id,
+        target_tab: 1,
+        target_tab_count: 2,
         widget_placement: 'left',
       };
 

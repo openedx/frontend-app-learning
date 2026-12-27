@@ -57,19 +57,25 @@ export const useCourseOutlineSidebar = () => {
 
   const handleUnitClick = ({ activeUnitId, id }) => {
     const logEvent = (eventName, widgetPlacement) => {
-      const findSequenceByUnitId = () => Object.values(sequences).find(seq => seq.unitIds.includes(activeUnitId));
+      const findSequenceByUnitId = (unitId) => Object.values(sequences).find(seq => seq.unitIds.includes(unitId));
       const activeSequence = findSequenceByUnitId(activeUnitId);
       const targetSequence = findSequenceByUnitId(id);
+      // There is no active unit when the current sequence has no units, so the
+      // current_* fields are omitted then instead of throwing before navigation.
       const payload = {
         id: activeUnitId,
-        current_tab: activeSequence.unitIds.indexOf(activeUnitId) + 1,
-        tab_count: activeSequence.unitIds.length,
+        ...(activeSequence ? {
+          current_tab: activeSequence.unitIds.indexOf(activeUnitId) + 1,
+          tab_count: activeSequence.unitIds.length,
+        } : {}),
         target_id: id,
-        target_tab: targetSequence.unitIds.indexOf(id) + 1,
+        ...(targetSequence ? {
+          target_tab: targetSequence.unitIds.indexOf(id) + 1,
+        } : {}),
         widget_placement: widgetPlacement,
       };
 
-      if (activeSequence.id !== targetSequence.id) {
+      if (targetSequence && (!activeSequence || activeSequence.id !== targetSequence.id)) {
         payload.target_tab_count = targetSequence.unitIds.length;
       }
 
