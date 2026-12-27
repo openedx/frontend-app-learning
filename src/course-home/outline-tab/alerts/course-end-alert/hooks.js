@@ -8,12 +8,14 @@ const CourseEndAlert = React.lazy(() => import('./CourseEndAlert'));
 const WARNING_PERIOD_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 
 export function useCourseEndAlert(courseId) {
-  const isEnrolled = useCourseHomeMeta(courseId, { enabled: false }).data?.isEnrolled;
+  const {
+    isEnrolled,
+    userTimezone,
+  } = useCourseHomeMeta(courseId, { enabled: false }).data ?? {};
   const {
     datesWidget: {
       courseDateBlocks,
     },
-    userTimezone,
   } = useOutlineTabData(courseId, { enabled: false }).data;
 
   const endBlock = courseDateBlocks.find(b => b.dateType === 'course-end-date');
