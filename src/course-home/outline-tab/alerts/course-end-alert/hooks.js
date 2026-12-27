@@ -11,10 +11,10 @@ export function useCourseEndAlert(courseId) {
   const isEnrolled = useCourseHomeMeta(courseId, { enabled: false }).data?.isEnrolled;
   const {
     datesWidget: {
-      courseDateBlocks,
-    },
+      courseDateBlocks = [],
+    } = {},
     userTimezone,
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
 
   const endBlock = courseDateBlocks.find(b => b.dateType === 'course-end-date');
   const endDate = endBlock ? new Date(endBlock.date) : null;

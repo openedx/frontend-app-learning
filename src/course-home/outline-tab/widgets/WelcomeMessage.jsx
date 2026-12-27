@@ -13,7 +13,7 @@ const WelcomeMessage = ({ courseId, nextElementRef }) => {
   const intl = useIntl();
   const {
     welcomeMessageHtml,
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
 
   const messageBodyRef = useRef();
   const [display, setDisplay] = useState(true);
@@ -22,7 +22,7 @@ const WelcomeMessage = ({ courseId, nextElementRef }) => {
   // messageCanBeShortened. We clean it by calling truncate with a length of welcomeMessageHtml.length which
   // will not result in a truncation but a formatting into 'truncate-html' canonical format.
   const cleanedWelcomeMessageHtml = useMemo(
-    () => truncate(welcomeMessageHtml, welcomeMessageHtml.length, { keepWhitespaces: true }),
+    () => (welcomeMessageHtml ? truncate(welcomeMessageHtml, welcomeMessageHtml.length, { keepWhitespaces: true }) : ''),
     [welcomeMessageHtml],
   );
   const shortWelcomeMessageHtml = useMemo(

@@ -37,14 +37,14 @@ function useCertificateStatusAlert(courseId) {
 
   const {
     datesWidget: {
-      courseDateBlocks,
-    },
+      courseDateBlocks = [],
+    } = {},
     certData,
     hasEnded,
     userHasPassingGrade,
     userTimezone,
     enrollmentMode,
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
 
   const {
     certStatus,

@@ -10,8 +10,8 @@ const useScheduledContentAlert = (courseId) => {
   const {
     courseBlocks: {
       courses,
-    },
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+    } = {},
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
   const datesTabLink = useDatesTabUrl();
 
   const hasScheduledContent = (

@@ -47,22 +47,24 @@ const OutlineTabContent = () => {
 
   const expandButtonRef = useRef();
 
+  // A denied learner is shown this page even when the outline request failed, so the
+  // outline data may be missing: render the page without the outline instead of throwing.
   const {
     courseBlocks: {
       courses,
       sections,
-    },
+    } = {},
     courseGoals: {
       selectedGoal,
       weeklyLearningGoalEnabled,
     } = {},
     datesWidget: {
       courseDateBlocks,
-    },
+    } = {},
     datesBannerInfo,
     enableProctoredExams,
     hasEnded,
-  } = useOutlineTabData(courseId, { enabled: false }).data;
+  } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
 
   const [expandAll, setExpandAll] = useState(false);
   const navigate = useNavigate();
