@@ -1000,6 +1000,54 @@ describe('Outline Tab', () => {
         expect(screen.queryByText('More content is coming soon!')).toBeInTheDocument();
       });
     });
+    describe('Links to the dates tab', () => {
+      const tabsWithoutDates = () => defaultMetadata.tabs.filter((tab) => tab.tab_id !== 'dates');
+      const datesWidget = () => {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return {
+          course_date_blocks: [{ date_type: 'course-start-date', date: tomorrow.toISOString(), title: 'Start' }],
+          // The outline response sets this whether or not the learner has a dates tab.
+          dates_tab_link: `http://localhost:18000/courses/${courseId}/dates`,
+        };
+      };
+
+      it('shows the dates widget without its link for a course that has no dates tab', async () => {
+        setMetadata({ is_enrolled: true, tabs: tabsWithoutDates() });
+        setTabData({ dates_widget: datesWidget() });
+        await fetchAndRender();
+
+        expect(screen.getByRole('heading', { name: 'Important dates' })).toBeInTheDocument();
+        expect(screen.queryByText('View all course dates')).not.toBeInTheDocument();
+      });
+
+      it('shows the scheduled content alert without its button for a course that has no dates tab', async () => {
+        const { courseBlocks } = await buildMinimalCourseBlocks(courseId, 'Title', { hasScheduledContent: true });
+        setMetadata({ is_enrolled: true, tabs: tabsWithoutDates() });
+        setTabData({
+          course_blocks: { blocks: courseBlocks.blocks },
+          dates_widget: datesWidget(),
+        });
+        await fetchAndRender();
+
+        expect(await screen.findByText('More content is coming soon!')).toBeInTheDocument();
+        expect(screen.queryByText('View Course Schedule')).not.toBeInTheDocument();
+      });
+
+      it('links the dates widget and the scheduled content alert to the dates tab when there is one', async () => {
+        const { courseBlocks } = await buildMinimalCourseBlocks(courseId, 'Title', { hasScheduledContent: true });
+        setMetadata({ is_enrolled: true });
+        setTabData({
+          course_blocks: { blocks: courseBlocks.blocks },
+          dates_widget: datesWidget(),
+        });
+        await fetchAndRender();
+
+        const datesTabUrl = defaultMetadata.tabs.find((tab) => tab.tab_id === 'dates').url;
+        expect(screen.getByRole('link', { name: 'View all course dates' })).toHaveAttribute('href', datesTabUrl);
+        expect(await screen.findByRole('link', { name: 'View Course Schedule' })).toHaveAttribute('href', datesTabUrl);
+      });
+    });
     describe('Scheduled Content Alert not present without courseBlocks', () => {
       it('appears correctly', async () => {
         const now = new Date();
