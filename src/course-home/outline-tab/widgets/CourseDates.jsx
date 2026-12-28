@@ -6,6 +6,7 @@ import { useIntl } from '@edx/frontend-platform/i18n';
 import DateSummary from '../DateSummary';
 import messages from '../messages';
 import { useCourseHomeMeta, useOutlineTabData } from '../../data/apiHooks';
+import { useDatesTabUrl } from '../../../course-tabs/hooks';
 
 const CourseDates = () => {
   const intl = useIntl();
@@ -14,9 +15,9 @@ const CourseDates = () => {
   const {
     datesWidget: {
       courseDateBlocks,
-      datesTabLink,
     },
   } = useOutlineTabData(courseId, { enabled: false }).data ?? {};
+  const datesTabLink = useDatesTabUrl();
 
   if (courseDateBlocks.length === 0) {
     return null;
@@ -35,9 +36,11 @@ const CourseDates = () => {
             />
           ))}
         </ol>
-        <a id="dates-tab-link" className="font-weight-bold ml-4 pl-1 small" href={datesTabLink}>
-          {intl.formatMessage(messages.allDates)}
-        </a>
+        {datesTabLink && (
+          <a id="dates-tab-link" className="font-weight-bold ml-4 pl-1 small" href={datesTabLink}>
+            {intl.formatMessage(messages.allDates)}
+          </a>
+        )}
       </div>
     </section>
   );
