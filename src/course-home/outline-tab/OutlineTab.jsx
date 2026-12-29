@@ -111,10 +111,9 @@ const OutlineTabContent = () => {
       navigate({
         pathname: location.pathname,
         search: `?${currentParams.toString()}`,
-        replace: true,
-      });
+      }, { replace: true, preventScrollReset: true });
     }
-  }, [location.search]);
+  }, [location.search, location.pathname, navigate]);
 
   return (
     <>
