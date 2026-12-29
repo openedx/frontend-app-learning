@@ -2,7 +2,9 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import {
+  MemoryRouter, Routes, Route, useLocation, useNavigationType,
+} from 'react-router-dom';
 import { Factory } from 'rosie';
 import { getConfig } from '@edx/frontend-platform';
 import { AppProvider } from '@edx/frontend-platform/react';
@@ -49,6 +51,16 @@ const mockSearchParams = ((props = coursewareSearch) => {
 
 describe('Outline Tab', () => {
   let axiosMock;
+  let testLocation;
+  let testNavigationType;
+
+  // Records the router's current location and how it was reached
+  // (POP/PUSH/REPLACE), so tests can tell a replace from a push.
+  const NavigationProbe = () => {
+    testLocation = useLocation();
+    testNavigationType = useNavigationType();
+    return null;
+  };
 
   const courseId = 'course-v1:edX+DemoX+Demo_Course';
   let courseMetadataUrl = `${getConfig().LMS_BASE_URL}/api/course_home/course_metadata/${courseId}`;
@@ -74,10 +86,13 @@ describe('Outline Tab', () => {
 
   async function fetchAndRender(path = '', { waitForLoaded = true } = {}) {
     const search = path.includes('?') ? path.slice(path.indexOf('?')) : '';
+    testLocation = null;
+    testNavigationType = null;
     const queryClient = createTestQueryClient();
     await act(async () => render(
       <AppProvider wrapWithRouter={false}>
         <MemoryRouter initialEntries={[`/course/${courseId}/home${search}`]}>
+          <NavigationProbe />
           <QueryClientProvider client={queryClient}>
             <UserMessagesProvider>
               <ToastProvider>
@@ -498,6 +513,18 @@ describe('Outline Tab', () => {
       sendTrackEvent.mockClear();
       await fetchAndRender('http://localhost/?start_course=1');
       expect(sendTrackEvent).toHaveBeenCalledWith('enrollment.email.clicked.startcourse', {});
+    });
+
+    it('sends the start course event once and replaces the start_course history entry', async () => {
+      sendTrackEvent.mockClear();
+      await fetchAndRender('http://localhost/?start_course=1');
+      await waitFor(() => expect(new URLSearchParams(testLocation.search).has('start_course')).toBe(false));
+
+      // The cleanup must replace the ?start_course=1 entry, not push a new
+      // one: a push leaves Back returning to ?start_course=1, re-sending
+      // the event and trapping the learner (see #2265).
+      expect(testNavigationType).toBe('REPLACE');
+      expect(sendTrackEvent.mock.calls.filter(([name]) => name === 'enrollment.email.clicked.startcourse')).toHaveLength(1);
     });
 
     describe('weekly learning goal is not set', () => {
