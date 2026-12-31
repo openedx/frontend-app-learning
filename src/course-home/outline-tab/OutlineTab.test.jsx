@@ -18,7 +18,7 @@ import messages from './messages';
 
 import { buildMinimalCourseBlocks } from '../../shared/data/__factories__/courseBlocks.factory';
 import {
-  createTestQueryClient, fireEvent, initializeMockApp, logUnhandledRequests, screen, waitFor, act,
+  createTestQueryClient, fireEvent, initializeMockApp, logUnhandledRequests, screen, waitFor, act, within,
 } from '../../setupTest';
 import { appendBrowserTimezoneToUrl } from '../../utils';
 import { CERT_STATUS_TYPE } from './alerts/certificate-status-alert/CertificateStatusAlert';
@@ -239,6 +239,76 @@ describe('Outline Tab', () => {
       await fetchAndRender();
 
       expect(screen.getByText('due Apr 1, 2030, 9:00 PM GMT+9')).toBeInTheDocument();
+    });
+  });
+
+  describe('Section', () => {
+    it('opens and closes on its title and on its icon', async () => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+      expect(section).toHaveAttribute('aria-expanded', 'false');
+
+      await user.click(screen.getByText('Title of Section'));
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+
+      await user.click(section.querySelector('.collapsible-icon svg'));
+      expect(section).toHaveAttribute('aria-expanded', 'false');
+
+      await user.click(section.querySelector('.collapsible-icon svg'));
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('has a header that is a single control, open or closed', async () => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: 'Title of Section , Incomplete section' });
+      expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+
+      await user.click(section);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+      expect(section).toHaveAccessibleName('Title of Section , Incomplete section');
+      expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['Enter', '{Enter}'],
+      ['Space', ' '],
+    ])('opens and closes with %s, keeping focus on its header', async (_, key) => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+      act(() => section.focus());
+
+      await user.keyboard(key);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+      expect(section).toHaveFocus();
+
+      await user.keyboard(key);
+      expect(section).toHaveAttribute('aria-expanded', 'false');
+      expect(section).toHaveFocus();
+    });
+
+    it('neither scrolls the page nor flickers while Space is held on its header', async () => {
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+
+      // fireEvent returns false when the default action, here scrolling, was prevented.
+      expect(fireEvent.keyDown(section, { key: ' ' })).toBe(false);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+
+      expect(fireEvent.keyDown(section, { key: ' ', repeat: true })).toBe(false);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('ignores Space on a link inside it', async () => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+      await user.click(section);
+
+      expect(fireEvent.keyDown(screen.getByRole('link', { name: 'Title of Sequence' }), { key: ' ' })).toBe(true);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
     });
   });
 
