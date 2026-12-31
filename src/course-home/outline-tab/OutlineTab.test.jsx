@@ -1641,19 +1641,71 @@ describe('Outline Tab', () => {
   });
 
   describe('Section', () => {
-    it('opens and closes on its title and on its icon button', async () => {
+    it('opens and closes on its title and on its icon', async () => {
       const user = userEvent.setup();
       await fetchAndRender();
       const section = screen.getByRole('button', { name: /Incomplete section/ });
       expect(section).toHaveAttribute('aria-expanded', 'false');
 
-      await user.click(section);
+      await user.click(screen.getByText('Title of Section'));
       expect(section).toHaveAttribute('aria-expanded', 'true');
 
-      await user.click(within(section).getByRole('button', { name: 'Close section Title of Section' }));
+      await user.click(section.querySelector('.collapsible-icon svg'));
       expect(section).toHaveAttribute('aria-expanded', 'false');
 
-      await user.click(within(section).getByRole('button', { name: 'Open section Title of Section' }));
+      await user.click(section.querySelector('.collapsible-icon svg'));
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('has a header that is a single control, open or closed', async () => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: 'Title of Section , Incomplete section' });
+      expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+
+      await user.click(section);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+      expect(section).toHaveAccessibleName('Title of Section , Incomplete section');
+      expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['Enter', '{Enter}'],
+      ['Space', ' '],
+    ])('opens and closes with %s, keeping focus on its header', async (_, key) => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+      act(() => section.focus());
+
+      await user.keyboard(key);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+      expect(section).toHaveFocus();
+
+      await user.keyboard(key);
+      expect(section).toHaveAttribute('aria-expanded', 'false');
+      expect(section).toHaveFocus();
+    });
+
+    it('neither scrolls the page nor flickers while Space is held on its header', async () => {
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+
+      // fireEvent returns false when the default action, here scrolling, was prevented.
+      expect(fireEvent.keyDown(section, { key: ' ' })).toBe(false);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+
+      expect(fireEvent.keyDown(section, { key: ' ', repeat: true })).toBe(false);
+      expect(section).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('ignores Space on a link inside it', async () => {
+      const user = userEvent.setup();
+      await fetchAndRender();
+      const section = screen.getByRole('button', { name: /Incomplete section/ });
+      await user.click(section);
+
+      expect(fireEvent.keyDown(screen.getByRole('link', { name: 'Title of Sequence' }), { key: ' ' })).toBe(true);
       expect(section).toHaveAttribute('aria-expanded', 'true');
     });
 

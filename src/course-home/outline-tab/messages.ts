@@ -31,11 +31,6 @@ const messages = defineMessages({
     defaultMessage: 'Collapse all sections',
     description: 'Screen reader label for the button that closes all of the collapsible sections of the course outline. Must start with the visible "Collapse all" label.',
   },
-  closeSection: {
-    id: 'learning.outline.altText.closeSection',
-    defaultMessage: 'Close section {sectionTitle}',
-    description: 'Screen reader label for the button that closes the given section of the course outline',
-  },
   completedAssignment: {
     id: 'learning.outline.completedAssignment',
     defaultMessage: 'Completed',
@@ -120,11 +115,6 @@ const messages = defineMessages({
     id: 'learning.outline.learnMore',
     defaultMessage: 'Learn More',
     description: 'Label of a link to more information',
-  },
-  openSection: {
-    id: 'learning.outline.altText.openSectionWithTitle',
-    defaultMessage: 'Open section {sectionTitle}',
-    description: 'Screen reader label for the button that opens the given section of the course outline',
   },
   proctoringInfoPanel: {
     id: 'learning.proctoringPanel.header',

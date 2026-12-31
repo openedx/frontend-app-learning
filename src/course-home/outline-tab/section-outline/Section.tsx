@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useIntl } from '@openedx/frontend-base';
-import { Collapsible, IconButton } from '@openedx/paragon';
+import { Collapsible, Icon } from '@openedx/paragon';
 import { Minus, Plus } from '@openedx/paragon/icons';
 
 import { useOutlineTabData } from '../../data/apiHooks';
-import messages from '../messages';
 import SectionTitle from './SectionTitle';
 import SequenceLink from './SequenceLink';
 import { useCourseId } from '@src/generic/course-params';
@@ -25,7 +23,6 @@ const Section: React.FC<Props> = ({
   expand,
   section,
 }) => {
-  const intl = useIntl();
   const courseId = useCourseId();
   const {
     complete,
@@ -50,6 +47,19 @@ const Section: React.FC<Props> = ({
     throw new Error(`Section "${title}" rendered without outline data for ${courseId}`);
   }
 
+  // Paragon's trigger reacts to Enter only, but a button must react to Space too (openedx/paragon#4471).
+  const toggleOnSpace = (event: React.KeyboardEvent<HTMLElement>) => {
+    const isOnTrigger = (event.target as HTMLElement).classList.contains('collapsible-trigger');
+    // A Paragon version that handles Space itself prevents the default first.
+    if (event.key !== ' ' || !isOnTrigger || event.defaultPrevented) {
+      return;
+    }
+    event.preventDefault(); // Space would also scroll the page.
+    if (!event.repeat) {
+      setOpen(!open);
+    }
+  };
+
   return (
     <li>
       <Collapsible
@@ -60,26 +70,9 @@ const Section: React.FC<Props> = ({
         onToggle={() => {
           setOpen(!open);
         }}
-        iconWhenClosed={(
-          <IconButton
-            alt={intl.formatMessage(messages.openSection, { sectionTitle: title })}
-            iconAs={Plus}
-            onClick={() => {
-              setOpen(true);
-            }}
-            size="sm"
-          />
-        )}
-        iconWhenOpen={(
-          <IconButton
-            alt={intl.formatMessage(messages.closeSection, { sectionTitle: title })}
-            iconAs={Minus}
-            onClick={() => {
-              setOpen(false);
-            }}
-            size="sm"
-          />
-        )}
+        onKeyDown={toggleOnSpace}
+        iconWhenClosed={<Icon src={Plus} size="sm" className="m-2 text-primary-500" />}
+        iconWhenOpen={<Icon src={Minus} size="sm" className="m-2 text-primary-500" />}
       >
         <ol className="list-unstyled">
           {sequenceIds.map((sequenceId, index) => (
