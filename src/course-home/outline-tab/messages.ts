@@ -104,11 +104,6 @@ const messages = defineMessages({
     id: 'learning.outline.learnMore',
     defaultMessage: 'Learn More',
   },
-  openSection: {
-    id: 'learning.outline.altText.openSection',
-    defaultMessage: 'Open',
-    description: 'A button to open the given section of the course outline',
-  },
   proctoringInfoPanel: {
     id: 'learning.proctoringPanel.header',
     defaultMessage: 'This course contains proctored exams',
